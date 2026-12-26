@@ -589,7 +589,7 @@ dialog .hero {
 dialog .row {
   justify-content: center;
 }
-.match:has(:target) > :not(dialog) {
+.match:has(dialog:target) > :not(dialog) {
   visibility: hidden;
 }
 .match:has(#zoom:target) .board {
