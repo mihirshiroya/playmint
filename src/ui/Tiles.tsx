@@ -9,8 +9,9 @@ import { range, type State } from "../games/base";
 import { from, pack, progress, type TileGame } from "../games/axial";
 import { gardens, resource } from "../games/islands";
 import { marks, pieces } from "./Board";
-import { ink, paper } from "./theme";
-import { Transition } from "./Transition";
+import { ink } from "./theme";
+import { Feedback, Surface, Marble } from "./Surface";
+import palettes from "./palettes.json";
 import type { Id } from "../games";
 
 type Props = {
@@ -53,8 +54,25 @@ export function Tiles({
       contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}
     >
       <View
-        style={{ width: w, height: h, backgroundColor: ink, borderRadius: 20 }}
+        style={{
+          width: w,
+          height: h,
+          backgroundColor: palettes[id].rim,
+          borderRadius: 19,
+          overflow: "hidden",
+        }}
       >
+        <View
+          style={{
+            position: "absolute",
+            top: 10,
+            left: 10,
+            width: w - 20,
+            height: h - 20,
+          }}
+        >
+          <Surface id={id} />
+        </View>
         {cells.map((i, k) => {
           const [x, y] = coords(i);
           const player = t.b[i];
@@ -68,22 +86,6 @@ export function Tiles({
               : undefined;
           const gold =
             (id === "orbit" || id === "flock") && gardens.includes(i);
-          let fill = gold
-            ? "#FFCE58"
-            : goal !== undefined
-              ? pieces[goal]
-              : paper;
-          if (id === "market")
-            fill = ["#A3D7AF", "#D5C9F1", "#F9D689"][resource(i)];
-          if (id === "havannah" && map.near[i].length === 3) fill = "#FFDB85";
-          if (id === "hex")
-            fill =
-              Math.abs(y) === r
-                ? "#FFBD9F"
-                : Math.abs(x) === r
-                  ? "#99E1DC"
-                  : paper;
-          if (dest) fill = "#C3F77A";
           const label = String.fromCharCode(65 + x + r) + (y + r + 1);
           const mark = player
             ? id === "flock"
@@ -99,31 +101,35 @@ export function Tiles({
                     ? marks[goal]
                     : "";
           const d = u * 0.76;
-          const face = (
+          const glyph = (
+            <Text
+              allowFontScaling={false}
+              style={{
+                fontWeight: "900",
+                color: goal !== undefined && !player && !dest ? "white" : ink,
+                fontSize: u * (id === "flock" ? 0.32 : 0.42),
+                lineHeight: d * 0.8,
+              }}
+            >
+              {mark}
+            </Text>
+          );
+          const face = player ? (
+            <Marble color={pieces[player - 1]} ring={id === "orbit"} size={d}>
+              {glyph}
+            </Marble>
+          ) : (
             <View
               style={{
                 width: d,
                 height: d,
-                borderRadius: d / 2,
-                justifyContent: "center",
+                borderRadius: u,
+                backgroundColor: dest ? "#B6FF68" : "transparent",
                 alignItems: "center",
-                backgroundColor: player ? pieces[player - 1] : "transparent",
-                borderWidth: player ? 1.5 : 0,
-                borderColor: ink,
-                borderBottomWidth: player ? 3 : 0,
+                justifyContent: "center",
               }}
             >
-              <Text
-                allowFontScaling={false}
-                style={{
-                  fontWeight: "900",
-                  color: ink,
-                  fontSize: u * (id === "flock" ? 0.33 : 0.5),
-                  lineHeight: d * 0.83,
-                }}
-              >
-                {mark}
-              </Text>
+              {glyph}
             </View>
           );
           return (
@@ -148,21 +154,9 @@ export function Tiles({
                 alignItems: "center",
                 justifyContent: "center",
                 opacity: pressed ? 0.65 : 1,
+                transform: [{ scale: pressed && motion ? 0.88 : 1 }],
               })}
             >
-              {[0, 60, 120].map((angle) => (
-                <View
-                  key={angle}
-                  pointerEvents="none"
-                  style={{
-                    position: "absolute",
-                    width: u - 2,
-                    height: (u - 2) / Math.sqrt(3),
-                    backgroundColor: fill,
-                    transform: [{ rotate: angle + "deg" }],
-                  }}
-                />
-              ))}
               {(selected === i || i === t.last || source) && (
                 <View
                   style={{
@@ -180,8 +174,13 @@ export function Tiles({
                   }}
                 />
               )}
-              {motion && i === t.last ? (
-                <Transition enabled>{face}</Transition>
+              {motion && (i === t.last || i === selected || dest) ? (
+                <Feedback
+                  motion={motion}
+                  kind={selected === i ? "select" : "pop"}
+                >
+                  {face}
+                </Feedback>
               ) : (
                 face
               )}
