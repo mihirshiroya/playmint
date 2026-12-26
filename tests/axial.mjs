@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { start, move } from "../src/games/base.ts";
+import {
+  hex,
+  havannah,
+  disk,
+  star,
+  chinese,
+  pack,
+} from "../src/games/axial.ts";
+test("Hex connects both directions", () => {
+  for (const p of [1, 2]) {
+    const s = start(hex);
+    s.turn = p;
+    for (let i = 0; i < 10; i++) s.b[i * (p === 1 ? 11 : 1)] = p;
+    assert.equal(move(hex, s, p === 1 ? 110 : 10).winner, p);
+  }
+});
+test("Havannah recognizes bridges, forks and rings", () => {
+  for (const [name, cells] of [
+    ["Bridge", [4, 5, 6, 7, 8]],
+    ["Ring", disk.near[40]],
+    ["Fork", [6, 15, 24, 33, 42, 41, 40, 39, 38, 37, 46, 55, 64, 73, 36 + 9]],
+  ]) {
+    const s = start(havannah);
+    for (const i of cells.slice(0, -1)) s.b[i] = 1;
+    assert.equal(move(havannah, s, cells.at(-1)).message, name);
+  }
+});
+test("121 holes, ten per camp and chained jumps", () => {
+  assert.equal(star.cells.length, 121);
+  for (const n of [2, 3, 4]) {
+    const s = start(chinese, n);
+    for (let p = 1; p <= n; p++)
+      assert.equal(s.b.filter((v) => v === p).length, 10);
+  }
+  const s = start(chinese);
+  s.b.fill(0);
+  s.b[144] = 1;
+  s.b[145] = s.b[147] = 2;
+  assert.ok(chinese.moves(s).includes(pack(144, 148)));
+});
