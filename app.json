@@ -2,7 +2,10 @@
   "expo": {
     "name": "Turntable",
     "slug": "playmint",
-    "platforms": ["ios", "android"],
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "plugins": [
@@ -13,7 +16,8 @@
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": false
         }
-      ]
+      ],
+      "expo-font"
     ]
   }
 }

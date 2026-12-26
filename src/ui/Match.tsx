@@ -1,3 +1,8 @@
+import { LinearGradient } from "expo-linear-gradient";
+import { useFonts } from "expo-font";
+import { Image } from "react-native";
+import palettes from "./palettes.json";
+import { Marble } from "./Surface";
 import { Tiles } from "./Tiles";
 import { from, pack } from "../games/axial";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -16,7 +21,7 @@ import { start, move } from "../games/base";
 import { jump } from "../games/strategy";
 import { Die } from "./Die";
 import { Board, marks, pieces } from "./Board";
-import { s, green, ink, paper } from "./theme";
+import { s, ink, paper } from "./theme";
 import { Transition } from "./Transition";
 import type { useEffects } from "./effects";
 
@@ -35,7 +40,23 @@ export function Button({
       accessibilityRole="button"
       onPress={press}
       style={({ pressed }) => [
-        primary ? s.action : s.choice,
+        primary
+          ? [
+              s.action,
+              {
+                backgroundColor: "#0B0B11",
+                borderRadius: 40,
+                borderBottomWidth: 0,
+              },
+            ]
+          : [
+              s.choice,
+              {
+                backgroundColor: "white",
+                borderRadius: 32,
+                boxShadow: "0 2px 6px #25153714",
+              },
+            ],
         pressed && s.pressed,
       ]}
     >
@@ -126,6 +147,19 @@ export function Match({
   sound,
   setSound,
 }: { id: Id; draft: Draft; exit: () => void; motion: boolean } & Effects) {
+  const [poster] = useFonts({
+    Anton: require("@expo-google-fonts/anton/400Regular/Anton_400Regular.ttf"),
+  });
+  const [rules, showRules] = useState(false);
+  const tint = [
+    "#CBFF4C",
+    "#FFA569",
+    "#FFA1DC",
+    "#66A8FF",
+    "#FFF84E",
+    "#BEACFF",
+    "#69EECD",
+  ][Object.keys(games).indexOf(id) % 7];
   const g = games[id],
     names = buildRoster(draft).map((x) => x.name);
   if (names.length === 1) names.push("Side 2");
@@ -217,173 +251,292 @@ export function Match({
         : name(t.turn) + (bot ? " is thinking…" : " to play");
   const race = id === "snakes" || id === "ludo";
   return (
-    <ScrollView ref={scroll} contentContainerStyle={s.body}>
-      <View style={s.row}>
-        <Text style={[s.text, { flex: 1, fontSize: 22 }]}>{g.title}</Text>
-        <Button
-          label={paused ? "Resume" : "Menu"}
-          press={() => pause(!paused)}
-        />
-      </View>
-      {paused ? (
-        <>
-          <Text style={s.title}>Paused</Text>
-          <Text style={s.text}>{g.help}</Text>
-          <Button
-            label={sound ? "Mute sound" : "Enable sound"}
-            press={() => setSound(!sound)}
-          />
-          <Text style={s.label}>LEAVING ENDS THIS MATCH</Text>
-          <Button label="Leave match" press={exit} />
-        </>
-      ) : hidden ? (
-        <>
-          <Text style={s.title}>Pass to {names[t.turn - 1]}</Text>
-          <Text style={s.text}>Keep your fleet out of sight.</Text>
-          <Button primary label="Reveal board" press={() => hide(false)} />
-        </>
-      ) : (
-        <>
-          <View
-            style={{
-              backgroundColor: ink,
-              borderRadius: 20,
-              padding: 16,
-              gap: 6,
-            }}
+    <LinearGradient colors={[tint, "#FFFFFF"]} style={{ flex: 1 }}>
+      <ScrollView ref={scroll} contentContainerStyle={s.body}>
+        <View style={[s.row, { justifyContent: "space-between" }]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Match options"
+            onPress={() => pause(!paused)}
+            style={({ pressed }) => [
+              {
+                width: 48,
+                height: 48,
+                borderRadius: 30,
+                backgroundColor: "white",
+                alignItems: "center",
+                justifyContent: "center",
+              },
+              pressed && s.pressed,
+            ]}
           >
-            <Text
-              accessibilityLiveRegion="polite"
+            <Text style={{ fontSize: 24 }}>↶</Text>
+          </Pressable>
+          <Text style={[s.text, { color: "#111" }]}>
+            {draft.mode === "ai"
+              ? "1 vs AI"
+              : draft.mode === "solo"
+                ? "Practice"
+                : "Local match"}
+          </Text>
+          <View style={{ width: 88, flexDirection: "row" }}>
+            <Button
+              label={paused ? "Resume" : "Menu"}
+              press={() => pause(!paused)}
+            />
+          </View>
+        </View>
+        <Text
+          accessibilityRole="header"
+          style={{
+            textAlign: "center",
+            fontFamily: poster ? "Anton" : undefined,
+            fontWeight: poster ? "400" : "900",
+            fontSize: Math.min(56, Math.floor(570 / g.title.length)),
+            textTransform: "uppercase",
+            color: "#0E0D16",
+            letterSpacing: -0.8,
+          }}
+        >
+          {g.title}
+        </Text>
+        {paused ? (
+          <>
+            <Text style={s.title}>Paused</Text>
+            <Text style={s.text}>{g.help}</Text>
+            <Button
+              label={sound ? "Mute sound" : "Enable sound"}
+              press={() => setSound(!sound)}
+            />
+            <Text style={s.label}>LEAVING ENDS THIS MATCH</Text>
+            <Button label="Leave match" press={exit} />
+          </>
+        ) : hidden ? (
+          <>
+            <Text style={s.title}>Pass to {names[t.turn - 1]}</Text>
+            <Text style={s.text}>Keep your fleet out of sight.</Text>
+            <Button primary label="Reveal board" press={() => hide(false)} />
+          </>
+        ) : (
+          <>
+            <View style={s.row}>
+              {names.map((player, i) => {
+                const active = (t.winner || t.turn) === i + 1;
+                const mono = ["reversi", "go", "gomoku"].includes(id);
+                const shade = mono
+                  ? i
+                    ? "#F6F4ED"
+                    : "#252739"
+                  : id === "four" && i === 1
+                    ? "#FFCF2F"
+                    : pieces[i];
+                return (
+                  <View
+                    key={i}
+                    style={{
+                      flexBasis: "46%",
+                      flexGrow: 1,
+                      borderRadius: 32,
+                      borderWidth: 2,
+                      borderColor: active ? "#0A0815" : "transparent",
+                      backgroundColor: "white",
+                      padding: 8,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 7,
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: 38,
+                        height: 38,
+                        borderRadius: 19,
+                        backgroundColor: shade,
+                        overflow: "hidden",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/mascots.png")}
+                        style={{
+                          position: "absolute",
+                          width: 91,
+                          height: 91,
+                          left: i % 2 ? -49 : -3,
+                          top: i === 0 ? -47 : i === 3 ? -56 : -2,
+                        }}
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text
+                        style={{ fontWeight: "800", color: ink, fontSize: 15 }}
+                      >
+                        {player}
+                      </Text>
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: 4,
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <Marble color={shade} size={11} />
+                        <Text style={{ fontSize: 12, color: ink }}>
+                          {mono ? (i ? "White" : "Black") : "Seat " + (i + 1)}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+            <View
               style={{
-                color: t.winner ? paper : pieces[t.turn - 1],
-                fontSize: 21,
-                fontWeight: "900",
+                backgroundColor: palettes[id].rim,
+                borderRadius: 20,
+                paddingHorizontal: 16,
+                paddingVertical: 11,
+                gap: 4,
               }}
             >
-              {status}
-            </Text>
-            {race && t.message.startsWith("Rolled") && (
-              <Die value={Number(t.message[7])} turn={t} motion={motion} />
-            )}
-            {!!t.message && (
-              <Text style={{ color: paper, fontSize: 16 }}>{t.message}</Text>
-            )}
-            {!t.winner && id === "checkers" && (
-              <Text style={{ color: paper }}>
-                {jump(options[0]) ? "Jump required · " : ""}
-                {selected < 0
-                  ? "Select a highlighted piece"
-                  : "Choose a landing square"}
+              <Text
+                accessibilityLiveRegion="polite"
+                style={{ color: paper, fontSize: 18, fontWeight: "900" }}
+              >
+                {status}
               </Text>
-            )}
-          </View>
-          {!!t.winner && (
-            <Transition enabled={motion}>
-              <View style={s.row}>
-                <Button
-                  label="Rematch"
-                  press={() => {
-                    cue("review");
-                    set(fresh());
-                    select(-1);
-                    hide(privateGame);
-                  }}
-                />
-                <Button label="Games" press={exit} />
-              </View>
-            </Transition>
-          )}
-          {race && (
-            <View style={s.row}>
-              {names.map((n, i) => (
-                <Text
-                  key={i}
-                  style={[
-                    s.text,
-                    { backgroundColor: pieces[i], padding: 6, borderRadius: 9 },
-                  ]}
-                >
-                  {name(i + 1)} ·{" "}
-                  {id === "snakes"
-                    ? t.extra[i]
-                    : t.extra.slice(i * 4, i * 4 + 4).filter((x) => x === 56)
-                        .length + "/4"}
-                </Text>
-              ))}
-            </View>
-          )}
-          {race &&
-            !!legal.length &&
-            (id === "ludo" && t.roll ? (
-              <View style={s.row}>
-                {legal.map((i) => (
-                  <Button
-                    key={i}
-                    label={"Token " + ((i % 4) + 1)}
-                    press={() => act(i)}
-                  />
-                ))}
-              </View>
-            ) : (
-              <Button primary label="Roll dice" press={() => act(legal[0])} />
-            ))}
-          {id === "sea" && (
-            <Text style={s.label}>
-              TARGETS ·{" "}
-              {t.shots[board.state.turn - 1].filter((x) => x === 2).length}/17
-              HITS
-            </Text>
-          )}
-          {"map" in g ? (
-            <>
-              <Tiles {...board} game={g} />
-              {g.pair && !!legal.length && (
-                <Text style={s.label}>
+              {race && t.message.startsWith("Rolled") && (
+                <Die value={Number(t.message[7])} turn={t} motion={motion} />
+              )}
+              {!!t.message && (
+                <Text style={{ color: paper, fontSize: 16 }}>{t.message}</Text>
+              )}
+              {!t.winner && id === "checkers" && (
+                <Text style={{ color: paper }}>
+                  {jump(options[0]) ? "Jump required · " : ""}
                   {selected < 0
-                    ? "SELECT A PIECE"
-                    : "CHOOSE A GREEN DESTINATION"}
+                    ? "Select a highlighted piece"
+                    : "Choose a landing square"}
                 </Text>
               )}
-            </>
-          ) : (
-            <Board {...board} />
-          )}
-          {id === "sea" && (
-            <>
-              <Text style={s.label}>YOUR FLEET</Text>
-              <Board {...board} defense />
-            </>
-          )}
-          <View style={s.row}>
-            {(g.w >= 8 || "map" in g) && (
-              <Button
-                label={zoom ? "Fit board" : "Zoom in"}
-                press={() => setZoom(!zoom)}
-              />
-            )}
-            {id === "go" && legal.includes(361) && (
-              <Button label="Pass" press={() => act(361)} />
-            )}
-          </View>
-          <Text style={{ color: green, fontSize: 16, lineHeight: 23 }}>
-            {g.help}
-          </Text>
-          {!race && (
-            <View style={s.row}>
-              {names.map((_, i) => (
-                <Text key={i} style={s.text}>
-                  {id === "go" || id === "reversi" || id === "gomoku"
-                    ? i
-                      ? "White"
-                      : "Black"
-                    : marks[i]}{" "}
-                  · {names[i]}
-                </Text>
-              ))}
             </View>
-          )}
-        </>
-      )}
-    </ScrollView>
+            {!!t.winner && (
+              <Transition enabled={motion}>
+                <View style={s.row}>
+                  <Button
+                    label="Rematch"
+                    press={() => {
+                      cue("review");
+                      set(fresh());
+                      select(-1);
+                      hide(privateGame);
+                    }}
+                  />
+                  <Button label="Games" press={exit} />
+                </View>
+              </Transition>
+            )}
+            {race && (
+              <View style={s.row}>
+                {names.map((n, i) => (
+                  <Text
+                    key={i}
+                    style={[
+                      s.text,
+                      {
+                        backgroundColor: pieces[i],
+                        padding: 6,
+                        borderRadius: 9,
+                      },
+                    ]}
+                  >
+                    {name(i + 1)} ·{" "}
+                    {id === "snakes"
+                      ? t.extra[i]
+                      : t.extra.slice(i * 4, i * 4 + 4).filter((x) => x === 56)
+                          .length + "/4"}
+                  </Text>
+                ))}
+              </View>
+            )}
+            {race &&
+              !!legal.length &&
+              (id === "ludo" && t.roll ? (
+                <View style={s.row}>
+                  {legal.map((i) => (
+                    <Button
+                      key={i}
+                      label={"Token " + ((i % 4) + 1)}
+                      press={() => act(i)}
+                    />
+                  ))}
+                </View>
+              ) : (
+                <Button primary label="Roll dice" press={() => act(legal[0])} />
+              ))}
+            {id === "sea" && (
+              <Text style={s.label}>
+                TARGETS ·{" "}
+                {t.shots[board.state.turn - 1].filter((x) => x === 2).length}/17
+                HITS
+              </Text>
+            )}
+            {"map" in g ? (
+              <>
+                <Tiles {...board} game={g} />
+                {g.pair && !!legal.length && (
+                  <Text style={s.label}>
+                    {selected < 0
+                      ? "SELECT A PIECE"
+                      : "CHOOSE A GREEN DESTINATION"}
+                  </Text>
+                )}
+              </>
+            ) : (
+              <Board {...board} />
+            )}
+            {id === "sea" && (
+              <>
+                <Text style={s.label}>YOUR FLEET</Text>
+                <Board {...board} defense />
+              </>
+            )}
+            <View style={s.row}>
+              {(g.w >= 8 || "map" in g) && (
+                <Button
+                  label={zoom ? "Fit board" : "Zoom in"}
+                  press={() => setZoom(!zoom)}
+                />
+              )}
+              {id === "go" && legal.includes(361) && (
+                <Button label="Pass" press={() => act(361)} />
+              )}
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: rules }}
+              onPress={() => showRules(!rules)}
+              style={({ pressed }) => [
+                {
+                  minHeight: 52,
+                  backgroundColor: "white",
+                  padding: 16,
+                  borderRadius: 24,
+                  gap: 10,
+                },
+                pressed && s.pressed,
+              ]}
+            >
+              <Text style={s.text}>{rules ? "−" : "+"} How to play</Text>
+              {rules && (
+                <Text style={{ color: ink, fontSize: 16, lineHeight: 23 }}>
+                  {g.help}
+                </Text>
+              )}
+            </Pressable>
+          </>
+        )}
+      </ScrollView>
+    </LinearGradient>
   );
 }
