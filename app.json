@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "Turntable",
+    "slug": "playmint",
+    "platforms": ["ios", "android"],
+    "orientation": "portrait",
+    "userInterfaceStyle": "light"
+  }
+}
