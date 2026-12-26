@@ -7,7 +7,8 @@
     "start": "expo start",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"tests/*.mjs\"",
-    "test:ui": "jest --runInBand ui-tests"
+    "test:ui": "jest --runInBand ui-tests",
+    "boards": "node tools/boards.mjs"
   },
   "dependencies": {
     "expo": "~58.1.5",
@@ -16,9 +17,11 @@
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",
     "react-native": "0.88.2",
-    "react-native-safe-area-context": "~5.11.1"
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-svg": "15.16.0"
   },
   "devDependencies": {
+    "@openuidev/lang-core": "^1.4.2",
     "@react-native/jest-preset": "^0.88.2",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",

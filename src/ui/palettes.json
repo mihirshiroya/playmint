@@ -1,0 +1,142 @@
+{
+  "checkers": {
+    "rim": "#422331",
+    "bed": "#603342",
+    "tile": "#FFE2B3",
+    "accent": "#FFB74D",
+    "motif": "walnut"
+  },
+  "four": {
+    "rim": "#141A65",
+    "bed": "#264ADC",
+    "tile": "#598DFF",
+    "accent": "#96D9FF",
+    "motif": "arcade"
+  },
+  "tic": {
+    "rim": "#29204D",
+    "bed": "#4933A2",
+    "tile": "#FFF9ED",
+    "accent": "#CEB6FF",
+    "motif": "candy"
+  },
+  "ultimate": {
+    "rim": "#29204D",
+    "bed": "#4933A2",
+    "tile": "#FFF9ED",
+    "accent": "#CEB6FF",
+    "motif": "candy"
+  },
+  "snakes": {
+    "rim": "#133D40",
+    "bed": "#30786B",
+    "tile": "#EDFFC9",
+    "accent": "#FFC641",
+    "motif": "jungle"
+  },
+  "ludo": {
+    "rim": "#20214F",
+    "bed": "#343C76",
+    "tile": "#FFFDF3",
+    "accent": "#FFCB32",
+    "motif": "rally"
+  },
+  "go": {
+    "rim": "#582E1C",
+    "bed": "#DA974F",
+    "tile": "#FFDE94",
+    "accent": "#91592B",
+    "motif": "bamboo"
+  },
+  "gomoku": {
+    "rim": "#49251B",
+    "bed": "#CE773A",
+    "tile": "#FFC57D",
+    "accent": "#381B19",
+    "motif": "cedar"
+  },
+  "sea": {
+    "rim": "#031E38",
+    "bed": "#064173",
+    "tile": "#147CA9",
+    "accent": "#66F9F2",
+    "motif": "radar"
+  },
+  "reversi": {
+    "rim": "#032F2A",
+    "bed": "#075542",
+    "tile": "#179F72",
+    "accent": "#ACFFAB",
+    "motif": "felt"
+  },
+  "dots": {
+    "rim": "#183387",
+    "bed": "#C7DCFF",
+    "tile": "#FFFEF6",
+    "accent": "#2560DB",
+    "motif": "paper"
+  },
+  "hex": {
+    "rim": "#121633",
+    "bed": "#202451",
+    "tile": "#F0ECFF",
+    "accent": "#9085FF",
+    "motif": "prism"
+  },
+  "havannah": {
+    "rim": "#43194E",
+    "bed": "#672480",
+    "tile": "#FFE2AA",
+    "accent": "#FFE547",
+    "motif": "honey"
+  },
+  "chinese": {
+    "rim": "#102C54",
+    "bed": "#113E70",
+    "tile": "#FFF0C5",
+    "accent": "#82FFF6",
+    "motif": "constellation"
+  },
+  "drift": {
+    "rim": "#18244A",
+    "bed": "#274878",
+    "tile": "#C5ECFF",
+    "accent": "#9CFFEA",
+    "motif": "ice"
+  },
+  "orbit": {
+    "rim": "#241447",
+    "bed": "#472869",
+    "tile": "#E7D3FF",
+    "accent": "#FFD861",
+    "motif": "orbit"
+  },
+  "flock": {
+    "rim": "#194773",
+    "bed": "#4297D0",
+    "tile": "#F2FEFF",
+    "accent": "#FFDF66",
+    "motif": "meadow"
+  },
+  "bloom": {
+    "rim": "#08332E",
+    "bed": "#185846",
+    "tile": "#B8EE8C",
+    "accent": "#FDFF67",
+    "motif": "leaf"
+  },
+  "pulse": {
+    "rim": "#082D47",
+    "bed": "#025B83",
+    "tile": "#7DE3EF",
+    "accent": "#CAF9FF",
+    "motif": "wave"
+  },
+  "market": {
+    "rim": "#29365C",
+    "bed": "#1F527B",
+    "tile": "#FFF4CF",
+    "accent": "#F9D558",
+    "motif": "ports"
+  }
+}
