@@ -180,6 +180,22 @@ export function Match({
   const [hidden, hide] = useState(privateGame);
   const bot = t.turn === 2 && draft.mode === "ai" && !t.winner;
   const options = useMemo(() => (t.winner ? [] : g.moves(t)), [g, t]);
+  useEffect(() => {
+    if (!sound || paused || id !== "snakes" || !t.die) return;
+    const shifts = t.message.match(/(\d+) → (\d+)/);
+    const tone = t.winner
+      ? "win"
+      : shifts
+        ? Number(shifts[1]) < Number(shifts[2])
+          ? "climb"
+          : "slide"
+        : "hop";
+    const timer = setTimeout(
+      () => cue(tone),
+      590 + (motion && shifts ? t.roll * 135 : 0),
+    );
+    return () => clearTimeout(timer);
+  }, [t, sound, paused, motion, id]);
   const [moving, setMoving] = useState(false);
   useEffect(() => {
     if (!motion || !t.die || paused) {
@@ -218,14 +234,27 @@ export function Match({
     set(next);
   }
   function feedback(next: typeof t, i: number) {
+    const rolling = id === "snakes" || (id === "ludo" && i === -1);
     cue(
-      next.winner
-        ? "win"
-        : id === "snakes" || (id === "ludo" && i === -1)
-          ? "dice"
-          : /Captur|Hit|Flipped|Claimed/.test(next.message)
+      rolling
+        ? "dice"
+        : next.winner
+          ? "win"
+          : /Captur|Hit|Claimed/.test(next.message)
             ? "capture"
-            : "tap",
+            : id === "ludo"
+              ? "hop"
+              : id === "four"
+                ? "drop"
+                : id === "sea"
+                  ? "water"
+                  : id === "reversi"
+                    ? "flip"
+                    : id === "go" || id === "gomoku" || id === "checkers"
+                      ? "stone"
+                      : "map" in g
+                        ? "glide"
+                        : "turn",
     );
     select(next.target >= 0 && id === "checkers" ? next.target : -1);
     hide(privateGame && !next.winner);
