@@ -1,3 +1,4 @@
+import { Brain } from "./Brain";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFonts } from "expo-font";
 import { Image } from "react-native";
@@ -65,6 +66,8 @@ export function Button({
   );
 }
 const icons: Record<Id, string> = {
+  memory: "✦",
+  math: "±",
   hex: "⬡",
   havannah: "✧",
   chinese: "☆",
@@ -125,9 +128,13 @@ export function Library({
               <Text style={s.label}>
                 {"map" in g
                   ? g.map.cells.length + " SPACES"
-                  : id === "dots"
-                    ? "4 × 4 BOXES"
-                    : g.w + " × " + g.h}{" "}
+                  : id === "math"
+                    ? "6 ROUNDS"
+                    : id === "memory"
+                      ? "8 PAIRS"
+                      : id === "dots"
+                        ? "4 × 4 BOXES"
+                        : g.w + " × " + g.h}{" "}
                 · {g.multi ? "2–4" : "2"} PLAYERS
               </Text>
             </View>
@@ -240,7 +247,7 @@ export function Match({
         ? "dice"
         : next.winner
           ? "win"
-          : /Captur|Hit|Claimed/.test(next.message)
+          : /Captur|Hit|Claimed|Pair found|Correct!/.test(next.message)
             ? "capture"
             : id === "ludo"
               ? "hop"
@@ -248,7 +255,7 @@ export function Match({
                 ? "drop"
                 : id === "sea"
                   ? "water"
-                  : id === "reversi"
+                  : id === "memory" || id === "reversi"
                     ? "flip"
                     : id === "go" || id === "gomoku" || id === "checkers"
                       ? "stone"
@@ -405,6 +412,11 @@ export function Match({
                         : "Seat " + (i + 1)}
                   </Text>
                 </View>
+                {(t.quiz || t.deck) && (
+                  <Text style={{ fontSize: 12, fontWeight: "800" }}>
+                    {t.extra[i]} {t.quiz ? "pts" : "pairs"}
+                  </Text>
+                )}
                 {race && (
                   <Text style={{ fontSize: 11, fontWeight: "700" }}>
                     {id === "snakes"
@@ -551,7 +563,9 @@ export function Match({
               </Text>
             )}
             {cards(false)}
-            {"map" in g ? (
+            {id === "memory" || id === "math" ? (
+              <Brain {...board} />
+            ) : "map" in g ? (
               <>
                 <Tiles {...board} game={g} />
                 {g.pair && !!legal.length && (

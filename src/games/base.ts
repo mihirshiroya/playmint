@@ -1,4 +1,8 @@
 export type State = {
+  deck?: number[];
+  open?: number[];
+  known?: number[];
+  quiz?: { seed: number; round: number };
   b: number[];
   turn: number;
   n: number;

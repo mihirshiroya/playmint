@@ -73,7 +73,7 @@ test("play through victory and reset for rematch", async () => {
 });
 test("fleet handoff hides boards", async () => {
   await press("Review table");
-  await press("Hidden Fleet");
+  await press("Battleship");
   await press("Reveal board");
   await fireEvent.press(screen.getAllByLabelText("A1")[0]);
   expect(screen.getByText("Pass to Player 2")).toBeTruthy();
@@ -173,4 +173,17 @@ test("Reversi keeps its last capture when zoom and rules change", async () => {
   expect(screen.getByLabelText("D4 player 1")).toBeTruthy();
   await press("Fit board");
   expect(screen.getByText("Flipped 1")).toBeTruthy();
+});
+test("memory reveals only the selected card", async () => {
+  await press("Review table");
+  await press("Memory Match");
+  await fireEvent.press(screen.getByLabelText("Card 1, hidden"));
+  expect(screen.getByText("Find the matching card")).toBeTruthy();
+  expect(screen.getAllByLabelText(/, hidden$/)).toHaveLength(15);
+});
+test("math answer advances the turn", async () => {
+  await press("Review table");
+  await press("Quick Math");
+  await fireEvent.press(screen.getAllByLabelText(/^Answer /)[0]);
+  expect(screen.getByText(/Player 2 to play/)).toBeTruthy();
 });

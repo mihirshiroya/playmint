@@ -42,6 +42,12 @@ for (const id of Object.keys(games))
             (v, i) => !v || guest.state.shots[1][i] === 2,
           ),
         );
+      } else if (id === "memory") {
+        assert.deepEqual(
+          guest.state.deck,
+          f.state.deck.map((v, i) => f.state.known[i] || 0),
+        );
+        assert.deepEqual({ ...guest.state, deck: f.state.deck }, f.state);
       } else assert.deepEqual(guest, f);
     }
   });

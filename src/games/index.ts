@@ -1,3 +1,4 @@
+import { memory, math } from "./brain.ts";
 import { hex, havannah, chinese } from "./axial.ts";
 import { originals } from "./islands.ts";
 import { move, type State, type Game } from "./base.ts";
@@ -20,6 +21,8 @@ export const games = {
   ultimate,
   ludo,
   snakes,
+  memory,
+  math,
 };
 export type Id = keyof typeof games;
 const cache = new Map<string, number>();

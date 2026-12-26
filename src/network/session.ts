@@ -55,7 +55,11 @@ export function room(id: Id) {
     revision = 0;
   return {
     initial: () => ({ id, state, revision, action: null }),
-    join: () => ({ id, own: id === "sea" ? state.fleets[1] : undefined }),
+    join: () => ({
+      id,
+      seed: state.quiz?.seed,
+      own: id === "sea" ? state.fleets[1] : undefined,
+    }),
     play(seat: number, rev: unknown, action: unknown) {
       if (rev !== revision || state.turn !== seat || typeof action !== "number")
         return;
@@ -70,6 +74,7 @@ export function room(id: Id) {
           revision,
           action,
           roll,
+          face: state.deck?.[action],
           hit: id === "sea" ? state.b[action] === 2 : undefined,
         },
       };
@@ -81,6 +86,18 @@ export function enter(msg: Record<string, unknown>): Frame {
     throw Error("Unknown board");
   const id = msg.id as Id,
     state = start(games[id]);
+  if (id === "memory") state.deck = Array(16).fill(0);
+  if (id === "math") {
+    const seed = msg.seed;
+    if (
+      typeof seed !== "number" ||
+      !Number.isInteger(seed) ||
+      seed < 0 ||
+      seed >= 4294967296
+    )
+      throw Error("Invalid quiz");
+    state.quiz = { seed, round: 0 };
+  }
   if (id === "sea") {
     const own = msg.own;
     if (
@@ -117,6 +134,21 @@ export function replay(frame: Frame, event: Record<string, unknown>): Frame {
     const known = state.fleets[0].slice();
     known[action] = Number(hit);
     state = { ...state, fleets: [known, state.fleets[1]] };
+  }
+  if (id === "memory") {
+    const face = event.face;
+    if (
+      typeof face !== "number" ||
+      !Number.isInteger(face) ||
+      face < 1 ||
+      face > 8 ||
+      !games.memory.moves(state).includes(action)
+    )
+      throw Error("Invalid reveal");
+    const deck = state.deck!.slice();
+    if (deck[action] && deck[action] !== face) throw Error("Changed card");
+    deck[action] = face;
+    state = { ...state, deck };
   }
   const next = move(games[id], state, action, () => roll / 6);
   if (next === state) throw Error("Illegal turn");

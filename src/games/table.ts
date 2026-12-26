@@ -58,7 +58,7 @@ function fleet(random: () => number) {
   return b;
 }
 export const sea: Game = {
-  title: "Hidden Fleet",
+  title: "Battleship",
   w: 10,
   h: 10,
   help: "Five ships are deployed at random on each grid. Fire once per turn. Find all 17 enemy segments first.",
