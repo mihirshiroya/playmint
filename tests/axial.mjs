@@ -41,3 +41,51 @@ test("121 holes, ten per camp and chained jumps", () => {
   s.b[145] = s.b[147] = 2;
   assert.ok(chinese.moves(s).includes(pack(144, 148)));
 });
+import {
+  island,
+  originals,
+  market,
+  pulse,
+  flock,
+  resource,
+} from "../src/games/islands.ts";
+import { choose } from "../src/games/index.ts";
+for (const g of [hex, havannah, chinese, ...Object.values(originals)])
+  test(g.title + " finishes with legal moves", () => {
+    for (const n of g.multi ? [2, 3, 4] : [2]) {
+      let s = start(g, n);
+      for (let t = 0; t < 600 && !s.winner; t++) {
+        const next = move(
+          g,
+          s,
+          choose(g, s, () => 0.5),
+        );
+        assert.notEqual(next, s);
+        s = next;
+      }
+      assert.ok(s.winner);
+    }
+  });
+test("resource sets are consumed", () => {
+  let s = start(market);
+  for (const kind of [0, 1, 2]) {
+    s.turn = 1;
+    s = move(
+      market,
+      s,
+      island.cells.find((i) => resource(i) === kind),
+    );
+  }
+  assert.deepEqual(s.shots[0], [0, 0, 0]);
+  assert.ok(s.extra[0] >= 7);
+});
+test("outward slide and conserved flock sizes", () => {
+  const s = start(pulse);
+  s.b[25] = 2;
+  assert.equal(move(pulse, s, 24).b[26], 2);
+  const f = start(flock);
+  assert.equal(
+    move(flock, f, flock.moves(f)[0]).extra.reduce((a, b) => a + b),
+    32,
+  );
+});
