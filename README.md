@@ -27,6 +27,17 @@ Local play shares one device. All twenty games support two people or one person 
 | Ludo | Four tokens per seat, six to enter, star safety, no blockades, third consecutive six forfeits the roll, exact finish |
 | Snakes and Ladders | Start on 1, follow numbered arrows, exact roll to 100 |
 
+## Play on two phones
+
+All twenty games support two seats over a shared private network. Install a native build on both phones using the development instructions below. Expo Go lacks the TCP module. The HTML gallery previews the layout and animations only.
+
+1. Join the same trusted Wi-Fi network or turn on a personal hotspot on one phone and connect the other phone to it. Allow local network access when prompted.
+2. Open **Wi-Fi · Two phones** on both devices. On the first phone, choose **Host a game** and select a game. If using a phone hotspot, host on the phone providing it.
+3. On the second phone, enter the host's local IPv4 address and six-digit code, then tap **Join game**. For a phone hotspot, use the router or gateway address in the second phone's Wi-Fi details.
+4. Keep both apps open. The host controls seat one and validates moves and rolls. The guest controls seat two. If disconnected, start a new table.
+
+The pairing code limits entry. Traffic over TCP port 43521 is unencrypted. Avoid public networks and port forwarding. If the connection times out, check permissions and try a private network that allows communication between devices. Some hotspots isolate clients.
+
 ## Development
 
 Use Node 24 and npm. Run `npm ci` and `npm start` with an Expo SDK 58 compatible client. For a local native build use `npx expo run:android` with Android Studio or `npx expo run:ios` on macOS with Xcode.
@@ -35,7 +46,9 @@ Run `npm run typecheck`, `npm test`, `npm run test:ui` and `npx expo export -p a
 
 ## Device sign-off pending
 
-Record OS, device, build ID and any failures for a small Android phone and an iPhone with insets. No physical device results have been collected.
+Record OS, device, build ID and any failures for a small Android phone and an iPhone with insets. No physical device results have been collected. Socket tests use a local loopback connection with Node standing in for the native transport.
+
+- Pair two native devices on Wi-Fi and repeat on a hotspot. Check invalid codes, turn order, synchronized dice and token landings, Hidden Fleet privacy and disconnect handling.
 
 - Cold launch offline on a bundled build. Review the default local pair in one tap.
 - Try empty, duplicate and long emoji names. Change 4 → Solo → AI → Local and check all names.
