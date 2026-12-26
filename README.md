@@ -2,10 +2,19 @@
 
 An offline React Native board game collection for Android and iOS. Choose seats, tap **Review table**, then choose a game. Use **Menu** to pause, toggle sound or leave. Names, settings and matches stay in memory. Closing the app ends the match.
 
-Local play shares one device. All eleven games support two people or one person against the computer. Solo lets you practise both sides except in Hidden Fleet. Three or four local players can choose Dots and Boxes, Ludo or Snakes and Ladders. Tic-Tac-Toe searches the full game tree. Other computer players use lightweight move preferences or dice rolls.
+Local play shares one device. All twenty games support two people or one person against the computer. Solo lets you practise both sides except in Hidden Fleet. Three or four local players can choose Chinese Checkers, Firefly Garden, Harbor Guilds, Cloud Flocks, Dots and Boxes, Ludo or Snakes and Ladders. Tic-Tac-Toe searches the full game tree. Other computer players use lightweight move preferences or dice rolls.
 
 | Game | Rules in this build |
 | --- | --- |
+| Hex | 11×11. Connect the matching edges. No opening swap |
+| Havannah | Five cells per side. Bridge two corners, fork across three non-corner edges or enclose a space |
+| Chinese Checkers | 121-hole star. Tap a marble and any highlighted step or chained jump. Fill the opposite camp. Threefold repetition draws |
+| Cliff Drift | Push with friendly support and score for ejections and center control over 36 turns |
+| Halo Springs | Leap over rings to convert them. Land on springs for points across 24 turns |
+| Firefly Garden | Grow groups where each scoring firefly has exactly two friendly neighbors |
+| Tide Shift | Placement pushes adjacent rivals outward. Complete a line of four after the slide |
+| Harbor Guilds | Claim resource ports, earn adjacency bonuses and automatically trade complete sets |
+| Cloud Flocks | Divide flocks between neighboring pastures. Gold spaces count triple |
 | Checkers | 8×8 English-style play with mandatory jumps, short kings and a draw after 80 quiet king moves |
 | Tic-Tac-Toe | 3×3, three in a line |
 | Four in a Row | 7×6 gravity grid, tap any cell in a column |
