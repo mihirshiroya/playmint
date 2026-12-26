@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Ludo · Turntable</title
+  ><link rel="stylesheet" href="theme.css" />
+  <body>
+    <main style="--top: var(--yellow)">
+      <section class="match">
+        <header>
+          <a class="round" href="#leave" aria-label="Exit"
+            ><i aria-hidden="true">&#58017;</i></a
+          >Local match<a class="round" href="#pause" aria-label="Pause"
+            ><i aria-hidden="true">&#57646;</i></a
+          >
+        </header>
+        <h1 style="--size: 19cqw">Ludo</h1>
+        <div class="players">
+          <div class="line">
+            <span class="avatar" style="--tone: var(--orange)"
+              ><span aria-hidden="true" class="art pawn"></span></span
+            ><span>James<small>Your turn</small></span>
+          </div>
+          <div class="line">
+            <span class="avatar" style="--tone: var(--blue)"
+              ><span aria-hidden="true" class="art win"></span></span
+            ><span>Olivia<small>Seat 2</small></span>
+          </div>
+        </div>
+        <div
+          aria-hidden="true"
+          class="board ludo"
+          style="--cols: 15; --ratio: 15/15"
+        >
+          <span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"
+            ><span class="stone" style="--piece: #459cff"></span></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="">★</span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"
+            ><span class="stone" style="--piece: #b9e742"></span></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"
+            ><span class="stone" style="--piece: #b9e742"></span></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"
+            ><span class="stone" style="--piece: #459cff"></span></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"
+            ><span class="stone" style="--piece: #459cff"></span></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"
+            ><span class="stone" style="--piece: #b9e742"></span></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style=""
+            ><span class="stone" style="--piece: #459cff"></span></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="">★</span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style=""
+            ><span class="stone" style="--piece: #ff7646"></span></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #459cff99"></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style="--tile: #b9e74299"></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style=""
+            ><span class="stone" style="--piece: #b9e742"></span></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="">★</span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style=""
+            ><span class="stone" style="--piece: #bb88fc"></span></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"
+            ><span class="stone" style="--piece: #ff7646"></span></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"
+            ><span class="stone" style="--piece: #bb88fc"></span></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"
+            ><span class="stone" style="--piece: #bb88fc"></span></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"
+            ><span class="stone" style="--piece: #ff7646"></span></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"
+            ><span class="stone" style="--piece: #ff7646"></span></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="">★</span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"
+            ><span class="stone" style="--piece: #bb88fc"></span></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style="--tile: #ff764699"></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span
+          ><span class="cell" style="--tile: #bb88fc99"></span>
+        </div>
+        <a class="btn black" href="#roll"
+          ><i aria-hidden="true">&#57995;</i> Roll dice</a
+        >
+        <dialog id="roll">
+          <h2>YOU ROLLED</h2>
+          <p style="font-size: 86px">⚄</p>
+          <a class="btn black" href="#">Choose a token</a>
+        </dialog>
+        <div class="row">
+          <b>James to roll</b
+          ><a class="round" href="#zoom" aria-label="Zoom in"
+            ><i aria-hidden="true">&#57619;</i></a
+          >
+        </div>
+        <details>
+          <summary>How to play</summary>
+          <p>
+            Roll 6 to enter or play again. Land on rivals to send them back
+            except on stars. Three sixes lose the roll. Bring four tokens home
+            exactly.
+          </p>
+        </details>
+        <a href="victory.html" class="btn"
+          >View result<i aria-hidden="true">&#58227;</i></a
+        >
+        <dialog id="pause">
+          <h2>PAUSED</h2>
+          <span aria-hidden="true" class="art pawn hero"></span
+          ><label class="row"
+            >Sound effects<input type="checkbox" checked /></label
+          ><a class="btn black" href="#"
+            >Resume <i aria-hidden="true">&#57660;</i></a
+          ><a class="btn" href="#leave">Leave match</a>
+        </dialog>
+        <dialog id="leave">
+          <h2>LEAVE?</h2>
+          <p>This will end the current match.</p>
+          <a href="library.html" class="btn black"
+            >End match<i aria-hidden="true">&#58326;</i></a
+          ><a class="btn" href="#">Keep playing</a>
+        </dialog>
+        <dialog id="zoom">
+          <div
+            aria-hidden="true"
+            class="board ludo"
+            style="--cols: 15; --ratio: 15/15"
+          >
+            <span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"
+              ><span class="stone" style="--piece: #459cff"></span></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="">★</span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"
+              ><span class="stone" style="--piece: #b9e742"></span></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"
+              ><span class="stone" style="--piece: #b9e742"></span></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"
+              ><span class="stone" style="--piece: #459cff"></span></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"
+              ><span class="stone" style="--piece: #459cff"></span></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"
+              ><span class="stone" style="--piece: #b9e742"></span></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style=""
+              ><span class="stone" style="--piece: #459cff"></span></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="">★</span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""
+              ><span class="stone" style="--piece: #ff7646"></span></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #459cff99"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style="--tile: #b9e74299"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""
+              ><span class="stone" style="--piece: #b9e742"></span></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="">★</span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style=""
+              ><span class="stone" style="--piece: #bb88fc"></span></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"
+              ><span class="stone" style="--piece: #ff7646"></span></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"
+              ><span class="stone" style="--piece: #bb88fc"></span></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"
+              ><span class="stone" style="--piece: #bb88fc"></span></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"
+              ><span class="stone" style="--piece: #ff7646"></span></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"
+              ><span class="stone" style="--piece: #ff7646"></span></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="">★</span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"
+              ><span class="stone" style="--piece: #bb88fc"></span></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style="--tile: #ff764699"></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span
+            ><span class="cell" style="--tile: #bb88fc99"></span>
+          </div>
+          <a href="#" class="btn black"
+            >Fit board <i aria-hidden="true">&#57627;</i></a
+          >
+        </dialog>
+        <dialog id="result">
+          <h2>JAMES WINS!</h2>
+          <span class="art win hero"></span>
+          <h3>Ludo</h3>
+          <a href="#" class="btn black">Rematch</a
+          ><a href="library.html" class="btn">Choose another game</a>
+        </dialog>
+      </section>
+    </main>
+  </body>
+</html>

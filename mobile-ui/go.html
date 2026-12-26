@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Go · Turntable</title
+  ><link rel="stylesheet" href="theme.css" />
+  <body>
+    <main style="--top: var(--lime)">
+      <section class="match">
+        <header>
+          <a class="round" href="#leave" aria-label="Exit"
+            ><i aria-hidden="true">&#58017;</i></a
+          >Local match<a class="round" href="#pause" aria-label="Pause"
+            ><i aria-hidden="true">&#57646;</i></a
+          >
+        </header>
+        <h1 style="--size: 19cqw">Go</h1>
+        <div class="players">
+          <div class="line">
+            <span class="avatar" style="--tone: var(--orange)"
+              ><span aria-hidden="true" class="art pawn"></span></span
+            ><span>James<small>Your turn</small></span>
+          </div>
+          <div class="line">
+            <span class="avatar" style="--tone: var(--blue)"
+              ><span aria-hidden="true" class="art win"></span></span
+            ><span>Olivia<small>Seat 2</small></span>
+          </div>
+        </div>
+        <div
+          aria-hidden="true"
+          class="board wood"
+          style="--cols: 19; --ratio: 19/19"
+        >
+          <span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""
+            ><span class="stone" style="--piece: #171717"></span></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style=""
+            ><span class="stone" style="--piece: #171717"></span></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""
+            ><span class="stone" style="--piece: #fff"></span></span
+          ><span class="cell" style=""
+            ><span class="stone" style="--piece: #171717"></span></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style=""
+            ><span class="stone" style="--piece: #fff"></span></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style=""
+            ><span class="stone" style="--piece: #fff"></span></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span><span class="cell" style=""></span
+          ><span class="cell" style=""></span
+          ><span class="cell" style=""></span>
+        </div>
+        <div class="row">
+          <b>James to play</b
+          ><a class="round" href="#zoom" aria-label="Zoom in"
+            ><i aria-hidden="true">&#57619;</i></a
+          >
+        </div>
+        <details>
+          <summary>How to play</summary>
+          <p>
+            Surround stones to capture. No suicide or repeated positions. Play
+            out dead groups before passing. Two passes score stones and enclosed
+            space. White gets 7.5.
+          </p>
+        </details>
+        <a href="victory.html" class="btn"
+          >View result<i aria-hidden="true">&#58227;</i></a
+        >
+        <dialog id="pause">
+          <h2>PAUSED</h2>
+          <span aria-hidden="true" class="art pawn hero"></span
+          ><label class="row"
+            >Sound effects<input type="checkbox" checked /></label
+          ><a class="btn black" href="#"
+            >Resume <i aria-hidden="true">&#57660;</i></a
+          ><a class="btn" href="#leave">Leave match</a>
+        </dialog>
+        <dialog id="leave">
+          <h2>LEAVE?</h2>
+          <p>This will end the current match.</p>
+          <a href="library.html" class="btn black"
+            >End match<i aria-hidden="true">&#58326;</i></a
+          ><a class="btn" href="#">Keep playing</a>
+        </dialog>
+        <dialog id="zoom">
+          <div
+            aria-hidden="true"
+            class="board wood"
+            style="--cols: 19; --ratio: 19/19"
+          >
+            <span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""
+              ><span class="stone" style="--piece: #171717"></span></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""
+              ><span class="stone" style="--piece: #171717"></span></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""
+              ><span class="stone" style="--piece: #fff"></span></span
+            ><span class="cell" style=""
+              ><span class="stone" style="--piece: #171717"></span></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""
+              ><span class="stone" style="--piece: #fff"></span></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""
+              ><span class="stone" style="--piece: #fff"></span></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span
+            ><span class="cell" style=""></span>
+          </div>
+          <a href="#" class="btn black"
+            >Fit board <i aria-hidden="true">&#57627;</i></a
+          >
+        </dialog>
+        <dialog id="result">
+          <h2>JAMES WINS!</h2>
+          <span class="art win hero"></span>
+          <h3>Go</h3>
+          <a href="#" class="btn black">Rematch</a
+          ><a href="library.html" class="btn">Choose another game</a>
+        </dialog>
+      </section>
+    </main>
+  </body>
+</html>
