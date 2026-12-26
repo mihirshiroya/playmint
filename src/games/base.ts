@@ -8,6 +8,7 @@ export type State = {
   extra: number[];
   target: number;
   history: string[];
+  die?: { seat: number; value: number };
   roll: number;
   streak: number;
   fleets: number[][];

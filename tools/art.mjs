@@ -42,7 +42,9 @@ function ladder(a, b) {
   const [x, y] = square(a),
     [u, v] = square(b),
     h = Math.hypot(u - x, v - y);
-  let d = "";
+  let d =
+    line(-10, 4, -10, h + 4, "#658152", 16) +
+    line(17, 4, 17, h + 4, "#658152", 16);
   for (const w of [14, 8, 3]) {
     const c = w === 14 ? "#944119" : w === 8 ? "#FFAB18" : "#FFE789";
     for (const i of [-13, 13]) d += line(i, 0, i, h, c, w);
@@ -64,6 +66,7 @@ function snake(a, b) {
   const d = "M0 0 Q60 " + h * 0.22 + " 0 " + h * 0.49 + " T0 " + h;
   const c = a % 2 ? "#D72A63" : "#7044D6";
   let art =
+    group(4, 6, path(d, "none", "#69915D", 27)) +
     path(d, "none", "#352447", 25) +
     path(d, "none", c, 20) +
     `<path d="${d}" fill="none" stroke="#FFE6B2" stroke-width="9" stroke-dasharray="7 20"/>`;
@@ -94,13 +97,15 @@ function ludo(n) {
       rect(5, 905, 590, 590, 42, c) +
       rect(33, 933, 534, 534, 48, "#FFFFFF") +
       rect(46, 946, 508, 508, 38, c) +
-      rect(70, 970, 460, 460, 55, "#FFF9EA");
+      rect(70, 970, 460, 460, 55, "url(#light)");
     for (const x of [150, 450])
       for (const y of [1050, 1350])
         home +=
           circle(x, y, 69, c) +
           circle(x, y, 53, "#ffffff") +
-          circle(x, y, 43, "#DFE3EC");
+          circle(x, y + 3, 46, "#252649") +
+          circle(x, y, 42, c) +
+          circle(x - 10, y - 12, 9, "#FFFFFF");
     for (const i of [0, 51, 52, 53, 54, 55]) {
       const j = spot(0, i, 4);
       home += rect(
@@ -124,7 +129,11 @@ function ludo(n) {
       37,
       "#2B2E54",
     );
-  return art + circle(750, 750, 64, "#252656") + star(750, 750, 51, "#FFD844");
+  return (
+    group(750, 750, group(-750, -750, art), 90) +
+    circle(750, 750, 64, "#252656") +
+    star(750, 750, 51, "#FFD844")
+  );
 }
 export function surface(id, g, t, n = 4) {
   let { bed, tile, rim, accent, motif } = t;

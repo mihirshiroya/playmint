@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View, Animated, Easing } from "react-native";
 import { ink, paper } from "./theme";
 import { range, type State } from "../games/base";
@@ -12,22 +12,33 @@ export function Die({
   turn: State;
   motion: boolean;
 }) {
+  const [face, setFace] = useState(value);
   const progress = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (!motion) {
+      setFace(value);
       progress.setValue(1);
       return;
     }
+    const timers = [0, 62, 129, 200, 286, 390, 510].map((ms, i) =>
+      setTimeout(
+        () => setFace(i === 6 ? value : ((value + i * 5) % 6) + 1),
+        ms,
+      ),
+    );
     progress.setValue(0);
     const anim = Animated.timing(progress, {
       toValue: 1,
-      duration: 360,
+      duration: 590,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     });
     anim.start();
-    return () => anim.stop();
-  }, [turn, motion]);
+    return () => {
+      anim.stop();
+      timers.forEach(clearTimeout);
+    };
+  }, [turn, motion, value]);
   return (
     <Animated.View
       style={{
@@ -36,13 +47,27 @@ export function Die({
         borderRadius: 10,
         backgroundColor: paper,
         padding: 5,
+        boxShadow: "0 4px 0 #B7ACC0, 0 6px 8px #12092040",
         flexDirection: "row",
         flexWrap: "wrap",
         transform: [
+          { perspective: 360 },
+          {
+            translateY: progress.interpolate({
+              inputRange: [0, 0.36, 0.65, 0.84, 1],
+              outputRange: [0, -23, 0, -6, 0],
+            }),
+          },
+          {
+            rotateX: progress.interpolate({
+              inputRange: [0, 1],
+              outputRange: ["-540deg", "0deg"],
+            }),
+          },
           {
             rotate: progress.interpolate({
               inputRange: [0, 1],
-              outputRange: ["-150deg", "0deg"],
+              outputRange: ["-390deg", "0deg"],
             }),
           },
           {
@@ -62,7 +87,7 @@ export function Die({
             height: 8,
             margin: 2,
             borderRadius: 4,
-            backgroundColor: pips[value].includes(String(i)) ? ink : paper,
+            backgroundColor: pips[face].includes(String(i)) ? ink : paper,
           }}
         />
       ))}

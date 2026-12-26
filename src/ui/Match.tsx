@@ -180,8 +180,26 @@ export function Match({
   const [hidden, hide] = useState(privateGame);
   const bot = t.turn === 2 && draft.mode === "ai" && !t.winner;
   const options = useMemo(() => (t.winner ? [] : g.moves(t)), [g, t]);
+  const [moving, setMoving] = useState(false);
+  useEffect(() => {
+    if (!motion || !t.die || paused) {
+      setMoving(false);
+      return;
+    }
+    const ms =
+      id === "snakes"
+        ? 590 + t.roll * 135 + (t.message.includes("→") ? 440 : 0)
+        : t.message.startsWith("Rolled")
+          ? 590
+          : Math.max(1, t.die.value) * 135;
+    setMoving(true);
+    const timer = setTimeout(() => setMoving(false), ms);
+    return () => clearTimeout(timer);
+  }, [t, motion, paused]);
   const legal =
-    bot || hidden || paused || (link && link.seat !== t.turn) ? [] : options;
+    bot || moving || hidden || paused || (link && link.seat !== t.turn)
+      ? []
+      : options;
   const lock = useRef(false);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   function act(i: number) {
@@ -220,10 +238,10 @@ export function Match({
     if (link && link.action !== null) feedback(t, link.action);
   }, [t]);
   useEffect(() => {
-    if (!bot || paused) return;
+    if (!bot || paused || moving) return;
     const timer = setTimeout(() => act(choose(g, t)), 550);
     return () => clearTimeout(timer);
-  }, [t, paused]);
+  }, [t, paused, moving]);
   useEffect(() => {
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
       pause((x) => !x);
@@ -274,6 +292,112 @@ export function Match({
         ? name(t.winner) + " wins!"
         : name(t.turn) + (bot ? " is thinking…" : " to play");
   const race = id === "snakes" || id === "ludo";
+  function cards(bottom: boolean) {
+    return (
+      <View
+        style={[
+          s.row,
+          {
+            flexDirection: bottom ? "row-reverse" : "row",
+            justifyContent: "flex-start",
+          },
+        ]}
+      >
+        {names.map((player, i) => {
+          if ((names.length === 2 ? i === 1 : i >= 2) !== bottom) return null;
+          const active = (t.winner || t.turn) === i + 1;
+          const mono = ["reversi", "go", "gomoku"].includes(id);
+          const shade = mono
+            ? i
+              ? "#F6F4ED"
+              : "#252739"
+            : id === "four" && i === 1
+              ? "#FFCF2F"
+              : pieces[i];
+          return (
+            <View
+              key={i}
+              style={{
+                flexBasis: names.length === 2 ? "64%" : "46%",
+                flexGrow:
+                  names.length === 2 || (names.length === 3 && bottom) ? 0 : 1,
+                minWidth: "47%",
+                borderRadius: 21,
+                borderWidth: 2,
+                borderColor: active ? "#0A0815" : "transparent",
+                backgroundColor: active ? "#fff" : "#ffffffbb",
+                boxShadow: active ? "0 4px 0 " + shade : "0 2px 3px #0001",
+                padding: 8,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 7,
+              }}
+            >
+              <View
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: 19,
+                  backgroundColor: shade,
+                  overflow: "hidden",
+                }}
+              >
+                <Image
+                  source={require("../../assets/mascots.png")}
+                  style={{
+                    position: "absolute",
+                    width: 91,
+                    height: 91,
+                    left: i % 2 ? -49 : -3,
+                    top: i === 0 ? -47 : i === 3 ? -56 : -2,
+                  }}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontWeight: "800", color: ink, fontSize: 14 }}>
+                  {player}
+                </Text>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 4,
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <Marble color={shade} size={11} />
+                  <Text style={{ fontSize: 12, color: ink }}>
+                    {active
+                      ? "▶ Turn"
+                      : mono
+                        ? i
+                          ? "White"
+                          : "Black"
+                        : "Seat " + (i + 1)}
+                  </Text>
+                </View>
+                {race && (
+                  <Text style={{ fontSize: 11, fontWeight: "700" }}>
+                    {id === "snakes"
+                      ? "Tile " + t.extra[i]
+                      : t.extra.slice(i * 4, i * 4 + 4).filter((v) => v === 56)
+                          .length + "/4 home"}
+                  </Text>
+                )}
+              </View>
+              {t.die?.seat === i + 1 && (
+                <Die
+                  value={t.die.value}
+                  turn={t}
+                  motion={motion && t.message.startsWith("Rolled")}
+                />
+              )}
+            </View>
+          );
+        })}
+      </View>
+    );
+  }
   return (
     <LinearGradient colors={[tint, "#FFFFFF"]} style={{ flex: 1 }}>
       <ScrollView ref={scroll} contentContainerStyle={s.body}>
@@ -345,77 +469,6 @@ export function Match({
           </>
         ) : (
           <>
-            <View style={s.row}>
-              {names.map((player, i) => {
-                const active = (t.winner || t.turn) === i + 1;
-                const mono = ["reversi", "go", "gomoku"].includes(id);
-                const shade = mono
-                  ? i
-                    ? "#F6F4ED"
-                    : "#252739"
-                  : id === "four" && i === 1
-                    ? "#FFCF2F"
-                    : pieces[i];
-                return (
-                  <View
-                    key={i}
-                    style={{
-                      flexBasis: "46%",
-                      flexGrow: 1,
-                      borderRadius: 32,
-                      borderWidth: 2,
-                      borderColor: active ? "#0A0815" : "transparent",
-                      backgroundColor: "white",
-                      padding: 8,
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: 7,
-                    }}
-                  >
-                    <View
-                      style={{
-                        width: 38,
-                        height: 38,
-                        borderRadius: 19,
-                        backgroundColor: shade,
-                        overflow: "hidden",
-                      }}
-                    >
-                      <Image
-                        source={require("../../assets/mascots.png")}
-                        style={{
-                          position: "absolute",
-                          width: 91,
-                          height: 91,
-                          left: i % 2 ? -49 : -3,
-                          top: i === 0 ? -47 : i === 3 ? -56 : -2,
-                        }}
-                      />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text
-                        style={{ fontWeight: "800", color: ink, fontSize: 15 }}
-                      >
-                        {player}
-                      </Text>
-                      <View
-                        style={{
-                          flexDirection: "row",
-                          alignItems: "center",
-                          gap: 4,
-                          flexWrap: "wrap",
-                        }}
-                      >
-                        <Marble color={shade} size={11} />
-                        <Text style={{ fontSize: 12, color: ink }}>
-                          {mono ? (i ? "White" : "Black") : "Seat " + (i + 1)}
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-                );
-              })}
-            </View>
             <View
               style={{
                 backgroundColor: palettes[id].rim,
@@ -431,9 +484,6 @@ export function Match({
               >
                 {status}
               </Text>
-              {race && t.message.startsWith("Rolled") && (
-                <Die value={Number(t.message[7])} turn={t} motion={motion} />
-              )}
               {!!t.message && (
                 <Text style={{ color: paper, fontSize: 16 }}>{t.message}</Text>
               )}
@@ -464,29 +514,29 @@ export function Match({
                 </View>
               </Transition>
             )}
-            {race && (
-              <View style={s.row}>
-                {names.map((n, i) => (
-                  <Text
-                    key={i}
-                    style={[
-                      s.text,
-                      {
-                        backgroundColor: pieces[i],
-                        padding: 6,
-                        borderRadius: 9,
-                      },
-                    ]}
-                  >
-                    {name(i + 1)} ·{" "}
-                    {id === "snakes"
-                      ? t.extra[i]
-                      : t.extra.slice(i * 4, i * 4 + 4).filter((x) => x === 56)
-                          .length + "/4"}
-                  </Text>
-                ))}
-              </View>
+            {id === "sea" && (
+              <Text style={s.label}>
+                TARGETS ·{" "}
+                {t.shots[board.state.turn - 1].filter((x) => x === 2).length}/17
+                HITS
+              </Text>
             )}
+            {cards(false)}
+            {"map" in g ? (
+              <>
+                <Tiles {...board} game={g} />
+                {g.pair && !!legal.length && (
+                  <Text style={s.label}>
+                    {selected < 0
+                      ? "SELECT A PIECE"
+                      : "CHOOSE A GREEN DESTINATION"}
+                  </Text>
+                )}
+              </>
+            ) : (
+              <Board {...board} />
+            )}
+            {cards(true)}
             {race &&
               !!legal.length &&
               (id === "ludo" && t.roll ? (
@@ -502,27 +552,6 @@ export function Match({
               ) : (
                 <Button primary label="Roll dice" press={() => act(legal[0])} />
               ))}
-            {id === "sea" && (
-              <Text style={s.label}>
-                TARGETS ·{" "}
-                {t.shots[board.state.turn - 1].filter((x) => x === 2).length}/17
-                HITS
-              </Text>
-            )}
-            {"map" in g ? (
-              <>
-                <Tiles {...board} game={g} />
-                {g.pair && !!legal.length && (
-                  <Text style={s.label}>
-                    {selected < 0
-                      ? "SELECT A PIECE"
-                      : "CHOOSE A GREEN DESTINATION"}
-                  </Text>
-                )}
-              </>
-            ) : (
-              <Board {...board} />
-            )}
             {id === "sea" && (
               <>
                 <Text style={s.label}>YOUR FLEET</Text>

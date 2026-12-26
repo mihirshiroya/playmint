@@ -152,9 +152,13 @@ test("Ludo allows selecting a playable pawn on the board", async () => {
   const rng = jest.spyOn(Math, "random").mockReturnValue(0.99);
   try {
     await press("Roll dice");
-    await fireEvent.press(screen.getByLabelText(/move token 1/));
+    await fireEvent.press(
+      await screen.findByLabelText(/move token 1/, {}, { timeout: 2500 }),
+    );
     expect(screen.getByText(/Moved token 1/)).toBeTruthy();
-    expect(screen.getByText("Roll dice")).toBeTruthy();
+    expect(
+      await screen.findByText("Roll dice", {}, { timeout: 2500 }),
+    ).toBeTruthy();
   } finally {
     rng.mockRestore();
   }

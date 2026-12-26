@@ -1,3 +1,4 @@
+import { Pointers, raceCell } from "./Pointers";
 import {
   Pressable,
   ScrollView,
@@ -9,7 +10,7 @@ import { range, type State } from "../games/base";
 import { games, type Id } from "../games";
 import { block } from "../games/lines";
 import { owner } from "../games/strategy";
-import { portals, spot } from "../games/table";
+import { portals } from "../games/table";
 import { Feedback, Marble, Surface } from "./Surface";
 import palettes from "./palettes.json";
 import { useEffect, useRef } from "react";
@@ -174,7 +175,9 @@ export function Board({
       enabled = false;
       const n = (9 - y) * 10 + (y % 2 ? x + 1 : 10 - x);
       const tokens = range(t.extra.length).filter((j) =>
-        id === "snakes" ? t.extra[j] === n : spot(j, t.extra[j], t.n) === i,
+        id === "snakes"
+          ? t.extra[j] === n
+          : raceCell(true, t.n, j, t.extra[j]) === i,
       );
       label =
         id === "snakes"
@@ -189,26 +192,8 @@ export function Board({
         }
         if (playable.length) bg = "#B3FF6A";
       }
-      const d =
-        u *
-        (tokens.length > 9
-          ? 0.24
-          : tokens.length > 4
-            ? 0.32
-            : tokens.length > 1
-              ? 0.48
-              : 0.92);
       content = (
-        <View
-          style={{
-            width: u,
-            height: u,
-            flexDirection: "row",
-            flexWrap: "wrap",
-            alignContent: "center",
-            justifyContent: "center",
-          }}
-        >
+        <View style={{ width: u, height: u }}>
           {id === "snakes" && (
             <Text
               allowFontScaling={false}
@@ -226,33 +211,6 @@ export function Board({
               {n}
             </Text>
           )}
-          {tokens.map((j) => {
-            const p = id === "ludo" ? Math.floor(j / 4) : j;
-            const token = (
-              <Marble size={d} color={pieces[p]}>
-                <Text
-                  allowFontScaling={false}
-                  style={{
-                    color: ink,
-                    fontSize: d * 0.54,
-                    lineHeight: d * 0.76,
-                    fontWeight: "900",
-                  }}
-                >
-                  {id === "ludo" ? (j % 4) + 1 : marks[p]}
-                </Text>
-              </Marble>
-            );
-            return (
-              <Feedback
-                key={j}
-                motion={motion && old.extra[j] !== t.extra[j]}
-                kind="pop"
-              >
-                {token}
-              </Feedback>
-            );
-          })}
         </View>
       );
     }
@@ -399,6 +357,15 @@ export function Board({
               {range(w).map((x) => cell(y * w + x))}
             </View>
           ))}
+          {(id === "snakes" || id === "ludo") && (
+            <Pointers
+              t={t}
+              u={u}
+              ludo={id === "ludo"}
+              motion={motion}
+              colors={pieces}
+            />
+          )}
         </View>
       </View>
     </ScrollView>

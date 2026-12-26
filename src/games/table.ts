@@ -116,13 +116,14 @@ export const snakes: Game = {
   w: 10,
   h: 10,
   multi: true,
-  help: "Roll to climb from 1 to 100. Green arrows lift you, red arrows slide you down. Finish on an exact roll.",
+  help: "Roll to climb from 1 to 100. Climb ladders and slide down snakes. Finish on an exact roll.",
   setup(s) {
     s.extra = blank(s.n).fill(1);
   },
   moves: () => [0],
   play(s, _, rng) {
     s.roll = 1 + Math.floor(rng() * 6);
+    s.die = { seat: s.turn, value: s.roll };
     const dest = s.extra[s.turn - 1] + s.roll;
     s.message =
       "Rolled " +
@@ -170,6 +171,7 @@ export const ludo: Game = {
   play(s, i, rng) {
     if (i === -1) {
       s.roll = 1 + Math.floor(rng() * 6);
+      s.die = { seat: s.turn, value: s.roll };
       s.streak = s.roll === 6 ? s.streak + 1 : 0;
       s.message = "Rolled " + s.roll;
       if (s.streak < 3 && ludo.moves(s).length) {
