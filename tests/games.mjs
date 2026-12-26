@@ -41,3 +41,27 @@ test("Go captures and rejects suicide before pass scoring", () => {
   assert.equal(move(go, s, 0), s);
   assert.equal(move(go, move(go, s, 361), 361).winner, 1);
 });
+import { ludo, track, dots, sea, snakes } from "../src/games/table.ts";
+test("rolls and exact finish", () => {
+  const s = start(snakes);
+  s.extra[0] = 98;
+  assert.equal(move(snakes, s, 0, () => 0.2).winner, 1);
+  assert.equal(move(snakes, start(snakes), 0, () => 0.2).extra[0], 22);
+  assert.equal(new Set(track).size, 52);
+  let t = move(ludo, start(ludo), -1, () => 0.99);
+  t = move(ludo, t, 0);
+  assert.equal(t.extra[0], 0);
+  assert.equal(t.turn, 1);
+});
+test("fleet has 17 targets and shots are immutable", () => {
+  const s = start(sea);
+  assert.equal(s.fleets[1].filter(Boolean).length, 17);
+  const i = s.fleets[1].indexOf(1);
+  assert.equal(move(sea, s, i).shots[0][i], 2);
+  assert.equal(s.shots[0][i], 0);
+});
+test("box earns repeat turn", () => {
+  const s = [1, 9, 11, 19].reduce((s, i) => move(dots, s, i), start(dots));
+  assert.equal(s.b[10], 2);
+  assert.equal(s.turn, 2);
+});
