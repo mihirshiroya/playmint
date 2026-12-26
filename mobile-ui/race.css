@@ -117,3 +117,18 @@
     }
   }
 }
+.after-roll,
+.match:has(#move:target) .before-roll {
+  display: none;
+}
+.match:has(#move:target) .after-roll {
+  display: inline;
+}
+@media (prefers-reduced-motion: reduce) {
+  .match:has(#move:target) .skin-ludo > .cell:nth-child(24) {
+    translate: 100% 500%;
+  }
+  .match:has(#move:target) .skin-snakes .cell:has(.stone[style*="ff7646"]) {
+    translate: 500% 0;
+  }
+}
