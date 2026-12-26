@@ -30,4 +30,15 @@ export function registry(items: readonly Listing[]) {
     }),
   );
 }
-export const catalog = registry([]);
+import { games } from "../games/index.ts";
+export const catalog = registry(
+  Object.entries(games).map(([id, g]) => ({
+    id,
+    title: g.title,
+    modes: modes.filter(
+      (m) =>
+        (g.multi || !(m === "local3" || m === "local4")) &&
+        !(id === "sea" && m === "solo"),
+    ),
+  })),
+);

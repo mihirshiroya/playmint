@@ -65,3 +65,16 @@ test("box earns repeat turn", () => {
   assert.equal(s.b[10], 2);
   assert.equal(s.turn, 2);
 });
+import { choose, games } from "../src/games/index.ts";
+for (const g of Object.values(games))
+  test(g.title + " has legal offline turns", () => {
+    let seed = 47;
+    const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let s = start(g, 2, rng);
+    for (let t = 0; t < (g === go ? 20 : 1000) && !s.winner; t++) {
+      const next = move(g, s, choose(g, s, rng), rng);
+      assert.notEqual(s, next);
+      s = next;
+    }
+    if (g !== go) assert.ok(s.winner);
+  });
