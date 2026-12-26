@@ -16,18 +16,7 @@
           >
         </header>
         <h1 style="--size: 10cqw">Snakes and Ladders</h1>
-        <div class="players">
-          <div class="line">
-            <span class="avatar" style="--tone: var(--orange)"
-              ><span aria-hidden="true" class="art pawn"></span></span
-            ><span>James<small>Your turn</small></span>
-          </div>
-          <div class="line">
-            <span class="avatar" style="--tone: var(--blue)"
-              ><span aria-hidden="true" class="art win"></span></span
-            ><span>Olivia<small>Seat 2</small></span>
-          </div>
-        </div>
+        <div class="players"><div class="line active" style="--seat:#ff654e"><span class="avatar" style="--tone:#ff654e"><span class="art pawn"></span></span><span>James<small>Your turn · 22</small></span><a class="die" href="#roll" aria-label="Roll dice">⚄</a></div></div>
         <div
           aria-hidden="true"
           class="board snakes skin-snakes"
@@ -135,14 +124,14 @@
           ><span class="cell tiny" style="--tile: #bffc41">8</span
           ><span class="cell tiny" style="--tile: #eeeaff">9</span
           ><span class="cell tiny" style="--tile: white">10</span>
-        </div>
+        </div><div class="players lower"><div class="line " style="--seat:#459cff"><span class="avatar" style="--tone:#459cff"><span class="art win"></span></span><span>Olivia<small>Tile 54</small></span></div></div>
         <a class="btn black" href="#roll"
           ><i aria-hidden="true">&#57995;</i> Roll dice</a
         >
-        <dialog id="roll">
+        <span id="move"></span><dialog id="roll">
           <h2>YOU ROLLED</h2>
           <p style="font-size: 86px">⚄</p>
-          <a class="btn black" href="#">Move 5 spaces</a>
+          <a class="btn black" href="#move">Move 5 spaces</a>
         </dialog>
         <div class="row">
           <b>James to roll</b
@@ -153,8 +142,8 @@
         <details>
           <summary>How to play</summary>
           <p>
-            Roll to climb from 1 to 100. Green arrows lift you, red arrows slide
-            you down. Finish on an exact roll.
+            Roll to climb from 1 to 100. Climb ladders and slide
+            down snakes. Finish on an exact roll.
           </p>
         </details>
         <a href="victory.html" class="btn"
