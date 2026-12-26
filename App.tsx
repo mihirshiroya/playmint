@@ -1,3 +1,5 @@
+import { Wifi } from "./src/ui/Wifi";
+import { Button } from "./src/ui/Match";
 import { Match, Library } from "./src/ui/Match";
 import type { Id } from "./src/games";
 import { Transition, useMotion } from "./src/ui/Transition";
@@ -29,6 +31,7 @@ const labels = {
 const counts = ["local2", "local3", "local4"] as const;
 export default function App() {
   const [game, pick] = useState<Id | null>(null);
+  const [wifi, showWifi] = useState(false);
   const motion = useMotion();
   const [draft, setDraft] = useState<Draft>(initial);
   const [local, setLocal] = useState<(typeof counts)[number]>("local2");
@@ -56,7 +59,15 @@ export default function App() {
     <SafeAreaProvider>
       <SafeAreaView style={s.page}>
         <StatusBar style="dark" />
-        {game ? (
+        {wifi ? (
+          <Wifi
+            exit={() => showWifi(false)}
+            motion={motion}
+            cue={cue}
+            sound={sound}
+            setSound={setSound}
+          />
+        ) : game ? (
           <Match
             id={game}
             draft={draft}
@@ -173,6 +184,12 @@ export default function App() {
                     {review ? "Edit" : "Review table"}
                   </Text>
                 </Pressable>
+                {!review && (
+                  <Button
+                    label="Wi-Fi · Two phones"
+                    press={() => showWifi(true)}
+                  />
+                )}
                 {review && (
                   <Library
                     draft={draft}

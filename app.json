@@ -2,10 +2,7 @@
   "expo": {
     "name": "Turntable",
     "slug": "playmint",
-    "platforms": [
-      "ios",
-      "android"
-    ],
+    "platforms": ["ios", "android"],
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "plugins": [
@@ -18,6 +15,18 @@
         }
       ],
       "expo-font"
-    ]
+    ],
+    "ios": {
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Connect to another phone for a two-player Turntable game."
+      }
+    },
+    "android": {
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE"
+      ]
+    }
   }
 }

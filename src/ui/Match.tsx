@@ -139,6 +139,7 @@ export function Library({
   );
 }
 export function Match({
+  link,
   id,
   draft,
   exit,
@@ -146,7 +147,13 @@ export function Match({
   cue,
   sound,
   setSound,
-}: { id: Id; draft: Draft; exit: () => void; motion: boolean } & Effects) {
+}: {
+  link?: import("../network/session").Link;
+  id: Id;
+  draft: Draft;
+  exit: () => void;
+  motion: boolean;
+} & Effects) {
   const [poster] = useFonts({
     Anton: require("@expo-google-fonts/anton/400Regular/Anton_400Regular.ttf"),
   });
@@ -164,22 +171,35 @@ export function Match({
     names = buildRoster(draft).map((x) => x.name);
   if (names.length === 1) names.push("Side 2");
   const fresh = () => start(g, names.length);
-  const [t, set] = useState(fresh);
+  const [localState, set] = useState(fresh);
+  const t = link?.state ?? localState;
   const [selected, select] = useState(-1);
   const [zoom, setZoom] = useState(false);
   const [paused, pause] = useState(false);
-  const privateGame = id === "sea" && draft.mode !== "ai";
+  const privateGame = !link && id === "sea" && draft.mode !== "ai";
   const [hidden, hide] = useState(privateGame);
   const bot = t.turn === 2 && draft.mode === "ai" && !t.winner;
   const options = useMemo(() => (t.winner ? [] : g.moves(t)), [g, t]);
-  const legal = bot || hidden || paused ? [] : options;
+  const legal =
+    bot || hidden || paused || (link && link.seat !== t.turn) ? [] : options;
   const lock = useRef(false);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   function act(i: number) {
     if (lock.current || paused || hidden || t.winner) return;
+    if (link) {
+      if (link.seat === t.turn && legal.includes(i)) {
+        lock.current = true;
+        link.send(i);
+      }
+      return;
+    }
     const next = move(g, t, i);
     if (t === next) return;
     lock.current = true;
+    feedback(next, i);
+    set(next);
+  }
+  function feedback(next: typeof t, i: number) {
     cue(
       next.winner
         ? "win"
@@ -191,12 +211,13 @@ export function Match({
     );
     select(next.target >= 0 && id === "checkers" ? next.target : -1);
     hide(privateGame && !next.winner);
-    set(next);
+
     if (next.winner || privateGame)
       scroll.current?.scrollTo({ y: 0, animated: motion });
   }
   useEffect(() => {
     lock.current = false;
+    if (link && link.action !== null) feedback(t, link.action);
   }, [t]);
   useEffect(() => {
     if (!bot || paused) return;
@@ -235,7 +256,10 @@ export function Match({
   }
   const board = {
     id,
-    state: id === "sea" && draft.mode === "ai" ? { ...t, turn: 1 } : t,
+    state:
+      id === "sea" && (link || draft.mode === "ai")
+        ? { ...t, turn: link?.seat ?? 1 }
+        : t,
     selected,
     legal,
     tap,
@@ -273,11 +297,13 @@ export function Match({
             <Text style={{ fontSize: 24 }}>↶</Text>
           </Pressable>
           <Text style={[s.text, { color: "#111" }]}>
-            {draft.mode === "ai"
-              ? "1 vs AI"
-              : draft.mode === "solo"
-                ? "Practice"
-                : "Local match"}
+            {link
+              ? "Wi-Fi · P" + link.seat
+              : draft.mode === "ai"
+                ? "1 vs AI"
+                : draft.mode === "solo"
+                  ? "Practice"
+                  : "Local match"}
           </Text>
           <View style={{ width: 88, flexDirection: "row" }}>
             <Button
@@ -423,15 +449,17 @@ export function Match({
             {!!t.winner && (
               <Transition enabled={motion}>
                 <View style={s.row}>
-                  <Button
-                    label="Rematch"
-                    press={() => {
-                      cue("review");
-                      set(fresh());
-                      select(-1);
-                      hide(privateGame);
-                    }}
-                  />
+                  {!link && (
+                    <Button
+                      label="Rematch"
+                      press={() => {
+                        cue("review");
+                        set(fresh());
+                        select(-1);
+                        hide(privateGame);
+                      }}
+                    />
+                  )}
                   <Button label="Games" press={exit} />
                 </View>
               </Transition>
