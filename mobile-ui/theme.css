@@ -1,3 +1,5 @@
+@import "surfaces.css";
+@import "pieces.css";
 @import "assets.css";
 * {
   box-sizing: border-box;

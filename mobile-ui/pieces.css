@@ -1,0 +1,303 @@
+.match .board,
+.library .board {
+  background: var(--bed) var(--art) center/100% 100% no-repeat;
+  border-color: var(--rim);
+  border-width: 7px;
+  box-shadow:
+    0 5px var(--rim),
+    0 15px 20px -10px #20113970;
+  isolation: isolate;
+}
+.library .thumb .board {
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--ratio);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.board.board .cell {
+  background: transparent;
+  box-shadow: none;
+  user-select: none;
+}
+.board .stone {
+  position: relative;
+  width: 81%;
+  background:
+    radial-gradient(
+      ellipse at 31% 17%,
+      #ffffffd6 0%,
+      #fff4 12%,
+      transparent 39%
+    ),
+    radial-gradient(
+      circle at 42% 35%,
+      var(--piece) 0 39%,
+      color-mix(in srgb, var(--piece), #170e36 30%) 85%
+    );
+  box-shadow:
+    inset 0 1px 1px #ffffffe0,
+    inset 0 -2px 2px #0003,
+    0 2px 0 color-mix(in srgb, var(--piece), #12072c 62%),
+    0 4px 4px #0b063d50;
+}
+.board.skin-checkers .stone:before,
+.board.skin-four .stone:before,
+.board.skin-orbit .stone:before {
+  content: "";
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  border: 1.5px solid #0003;
+  box-shadow:
+    inset 0 1px #fff9,
+    0 1px #fff7;
+}
+.board.skin-checkers .stone:after {
+  content: "";
+  position: absolute;
+  inset: 24%;
+  background: #fff6;
+  clip-path: polygon(
+    50% 0,
+    62% 33%,
+    98% 35%,
+    70% 59%,
+    80% 96%,
+    50% 75%,
+    20% 96%,
+    30% 59%,
+    2% 35%,
+    38% 33%
+  );
+}
+.board.skin-four .stone[style*="1a3882"] {
+  display: none;
+}
+.board.skin-four .stone[style*="459cff"] {
+  --piece: #ffda38 !important;
+}
+.board.skin-four .stone {
+  width: 76%;
+}
+.board.skin-snakes .cell {
+  align-items: start;
+  justify-items: start;
+  font-size: 2.45cqw;
+  padding: 0 0 0 0.6cqw;
+  color: #113731;
+  text-shadow: 0 1px white;
+}
+.board.skin-snakes .stone {
+  align-self: center;
+  justify-self: center;
+}
+.board.skin-ludo .cell {
+  color: transparent;
+}
+.board.skin-ludo .stone,
+.board.skin-snakes .stone {
+  outline: 1.5px solid white;
+  outline-offset: -1px;
+}
+.board.skin-tic .cell,
+.board.skin-ultimate .cell {
+  font-size: calc(87cqw / var(--cols));
+  font-weight: 1000;
+  line-height: 0.95;
+  letter-spacing: 0;
+  text-shadow: 0 0.04em #2614474d;
+}
+.board.skin-tic .cell {
+  font-size: 25cqw;
+}
+.board.skin-sea .cell {
+  font-size: 4.4cqw;
+  color: white;
+}
+.board.skin-sea .cell[style*="adffdd"]:before {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border-radius: 30%;
+  background: linear-gradient(#e7fffe, #72d3fd);
+  box-shadow: inset 0 -4px #3394bd;
+}
+.board.skin-sea .cell[style*="ff9960"] {
+  border-radius: 50%;
+  background: radial-gradient(#ff963a 20%, #f44837 55%, transparent 58%);
+}
+.board.skin-dots .cell {
+  font-size: 6cqw;
+  color: #252250;
+}
+.board.skin-dots .edge:after {
+  width: 153%;
+  height: 14%;
+  background: var(--stroke, #d6dcf4);
+}
+.board.skin-dots .cell:has(.stone) .stone {
+  border-radius: 25%;
+  width: 155%;
+  box-shadow: none;
+}
+.board.skin-dots .cell[style*="ff7646"]:not(.edge),
+.board.skin-dots .cell[style*="459cff"]:not(.edge) {
+  background: var(--tile);
+  border-radius: 12px;
+  scale: 1.5;
+}
+.board.skin-chinese .cell {
+  clip-path: none;
+}
+.board.skin-chinese .stone {
+  width: 77%;
+}
+.board.skin-hex .stone {
+  width: 78%;
+}
+.board.axial .stone {
+  font-weight: 900;
+}
+.board.skin-flock .stone {
+  font-size: 4cqw;
+}
+.match .players .line {
+  box-shadow: 0 4px 0 #100b2412;
+}
+.match .players .line:first-child small {
+  font-weight: 800;
+}
+.match .players .line:first-child small:before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #16be6a;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .match .board .cell,
+  .match .stone,
+  details,
+  .round,
+  .btn,
+  nav a,
+  .cards .thumb {
+    transition:
+      transform 0.18s ease,
+      filter 0.18s ease;
+  }
+  .match .board .cell:hover {
+    filter: brightness(1.09);
+    z-index: 3;
+  }
+  .match .board .cell:hover .stone {
+    transform: translateY(-8%) scale(1.08);
+  }
+  .match .board .cell:active {
+    transform: scale(0.88);
+  }
+  .match .cell:empty:hover {
+    background-color: #fff7;
+    border-radius: 25%;
+  }
+  .cards a:hover .thumb {
+    transform: translateY(-6px) scale(1.08);
+  }
+  .round:hover,
+  .btn:hover,
+  nav a:hover {
+    transform: translateY(-2px);
+  }
+  .match .skin-four .stone {
+    animation: drop 0.53s cubic-bezier(0.3, 0.85, 0.45, 1.25);
+  }
+  .match .skin-reversi .stone {
+    animation: flip 0.45s ease-out;
+  }
+  dialog:target,
+  details[open] p {
+    animation: pop 0.22s ease-out;
+  }
+  .match .players .line:first-child small:before {
+    animation: turn 1.65s infinite;
+  }
+  @keyframes drop {
+    from {
+      translate: 0 -390%;
+    }
+    70% {
+      translate: 0 6%;
+    }
+    85% {
+      translate: 0 -14%;
+    }
+    to {
+      translate: 0 0;
+    }
+  }
+  @keyframes flip {
+    from {
+      rotate: x 180deg;
+    }
+    to {
+      rotate: x 0deg;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0.4;
+      scale: 0.93;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @keyframes turn {
+    50% {
+      box-shadow: 0 0 0 4px #18c66933;
+    }
+  }
+}
+.library .thumb .board {
+  background: var(--bed) var(--art) center/100% 100% no-repeat;
+}
+.board.skin-ludo .stone[style*="b9e742"] {
+  --piece: #ffc329 !important;
+}
+.board.skin-ludo .stone[style*="bb88fc"] {
+  --piece: #2bc278 !important;
+}
+.board.skin-dots .cell:has(.stone) .stone {
+  background: color-mix(in srgb, var(--piece), white 62%);
+  outline: 2px dashed var(--piece);
+  outline-offset: -4px;
+}
+.board.skin-dots .stone:before {
+  content: "★";
+  color: var(--piece);
+}
+.board.skin-dots .cell.edge:after {
+  width: 172%;
+  height: 18%;
+}
+.board.skin-dots .cell.vertical:after {
+  transform: rotate(90deg);
+}
+.match .board .cell:active .stone {
+  scale: 0.87;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .match .skin-sea .cell[style*="ff9960"] {
+    animation: ping 2.4s infinite;
+  }
+  @keyframes ping {
+    50% {
+      box-shadow: 0 0 0 3px #ffb54a80;
+    }
+  }
+}
