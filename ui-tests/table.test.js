@@ -146,3 +146,27 @@ test.each([
   await fireEvent.press(cell(to(action)));
   expect(screen.getByText(/Player 2 to play/)).toBeTruthy();
 });
+test("Ludo allows selecting a playable pawn on the board", async () => {
+  await press("Review table");
+  await press("Ludo");
+  const rng = jest.spyOn(Math, "random").mockReturnValue(0.99);
+  try {
+    await press("Roll dice");
+    await fireEvent.press(screen.getByLabelText(/move token 1/));
+    expect(screen.getByText(/Moved token 1/)).toBeTruthy();
+    expect(screen.getByText("Roll dice")).toBeTruthy();
+  } finally {
+    rng.mockRestore();
+  }
+});
+test("Reversi keeps its last capture when zoom and rules change", async () => {
+  await press("Review table");
+  await press("Reversi");
+  await fireEvent.press(screen.getByLabelText(/^D3/));
+  await press("Zoom in");
+  await press("+  How to play");
+  expect(screen.getByText(/Bracket enemy/)).toBeTruthy();
+  expect(screen.getByLabelText("D4 player 1")).toBeTruthy();
+  await press("Fit board");
+  expect(screen.getByText("Flipped 1")).toBeTruthy();
+});

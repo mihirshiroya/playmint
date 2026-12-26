@@ -180,6 +180,15 @@ export function Board({
         id === "snakes"
           ? String(n) + (portals[n] ? " to " + portals[n] : "")
           : "";
+      if (id === "ludo") {
+        const playable = tokens.filter((j) => legal.includes(j));
+        if (playable.length === 1) {
+          enabled = true;
+          action = playable[0];
+          label = "move token " + ((action % 4) + 1);
+        }
+        if (playable.length) bg = "#B3FF6A";
+      }
       const d =
         u *
         (tokens.length > 9

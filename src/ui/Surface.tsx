@@ -7,16 +7,26 @@ import type { Id } from "../games";
 export const Surface = memo(function Surface({
   id,
   duo = false,
+  trio = false,
 }: {
   id: Id;
   duo?: boolean;
+  trio?: boolean;
 }) {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <SvgXml
         width="100%"
         height="100%"
-        xml={sheets[id === "ludo" && duo ? "duo" : id]}
+        xml={
+          sheets[
+            id === "ludo" && duo
+              ? "duo"
+              : id === "chinese" && trio
+                ? "trio"
+                : id
+          ]
+        }
       />
     </View>
   );

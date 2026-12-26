@@ -71,7 +71,7 @@ export function Tiles({
             height: h - 20,
           }}
         >
-          <Surface id={id} />
+          <Surface id={id} trio={t.n === 3} />
         </View>
         {cells.map((i, k) => {
           const [x, y] = coords(i);

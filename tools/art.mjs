@@ -164,7 +164,9 @@ export function surface(id, g, t, n = 4) {
       const [x, y, z] = coords(i),
         [X, Y] = pos(i);
       if (id === "chinese") {
-        const zone = [y, -y, x, -x, z, -z].findIndex((v) => v > 4);
+        const zone = (
+          n === 3 ? [y, x, z, -y, -x, -z] : [y, -y, x, -x, z, -z]
+        ).findIndex((v) => v > 4);
         const c =
           zone < 0
             ? "#A3D0FF"

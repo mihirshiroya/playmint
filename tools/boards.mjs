@@ -68,6 +68,7 @@ for (const [id, g] of Object.entries(games)) {
     Buffer.from(artwork[id]).toString("base64") +
     '")}\n';
 }
+artwork.trio = surface("chinese", games.chinese, themes.chinese, 3);
 artwork.duo = surface("ludo", games.ludo, themes.ludo, 2);
 writeFileSync("src/ui/surfaces.json", JSON.stringify(artwork, null, 2) + "\n");
 writeFileSync("mobile-ui/surfaces.css", css);
