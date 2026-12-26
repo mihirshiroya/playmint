@@ -31,7 +31,7 @@ Local play shares one device. All twenty-two games support two people or one per
 
 ## Play on two phones
 
-All twenty-two games support two seats over a shared private network. Install a native build on both phones using the development instructions below. Expo Go lacks the TCP module. The HTML gallery previews the layout and animations only.
+All twenty-two games support two seats over a shared private network. Install a native build on both phones using the development instructions below. Expo Go lacks the TCP module. The HTML gallery includes local two-player games for Memory Match and Dots and Boxes. Wi-Fi play requires a native build.
 
 1. Join the same trusted Wi-Fi network or turn on a personal hotspot on one phone and connect the other phone to it. Allow local network access when prompted.
 2. Open **Wi-Fi · Two phones** on both devices. On the first phone, choose **Host a game** and select a game. If using a phone hotspot, host on the phone providing it.

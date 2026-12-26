@@ -86,3 +86,60 @@ function memory(deck) {
 }
 const deck = document.querySelector(".deck");
 if (deck) memory(deck);
+
+function dots(board) {
+  const cells = [];
+  const edges = new Set();
+  function draw(i) {
+    if (edges.has(i)) return;
+    const edge = cells[i];
+    edges.add(i);
+    edge.disabled = true;
+    edge.style.setProperty("--stroke", colors[turn]);
+    let claimed = 0;
+    const horizontal = (i % 9) % 2 === 1;
+    for (const offset of horizontal ? [-9, 9] : [-1, 1]) {
+      const center = i + offset;
+      if (!cells[center]?.classList.contains("box")) continue;
+      if ([-9, 9, -1, 1].every((d) => edges.has(center + d))) {
+        const star = document.createElement("span");
+        star.className = "stone";
+        star.style.setProperty("--piece", colors[turn]);
+        cells[center].append(star);
+        scores[turn]++;
+        claimed++;
+      }
+    }
+    if (!claimed) turn = 1 - turn;
+    update(
+      claimed
+        ? "Claimed " + claimed + " · Play again"
+        : names[turn] + " to play",
+      "box",
+    );
+    if (edges.size === 40) finish();
+  }
+  for (let i = 0; i < 81; i++) {
+    const x = i % 9,
+      y = Math.floor(i / 9);
+    const cell = document.createElement(i % 2 ? "button" : "span");
+    cell.className = "cell";
+    if (i % 2) {
+      cell.classList.add("edge");
+      if (y % 2) cell.classList.add("vertical");
+      const point = (x, y) => "ABCDE"[x / 2] + (1 + y / 2);
+      const ends =
+        y % 2
+          ? [point(x, y - 1), point(x, y + 1)]
+          : [point(x - 1, y), point(x + 1, y)];
+      cell.setAttribute("aria-label", ends.join(" to "));
+      cell.onclick = () => draw(i);
+    } else if (x % 2) cell.classList.add("box");
+    else cell.textContent = "●";
+    cells.push(cell);
+    board.append(cell);
+  }
+  update("Tap a line between two dots", "box");
+}
+const grid = document.querySelector(".match .skin-dots");
+if (grid) dots(grid);
