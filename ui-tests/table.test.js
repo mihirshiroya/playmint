@@ -97,3 +97,17 @@ test.each([
   await press("Leave match");
   expect(screen.getByText("Your table")).toBeTruthy();
 });
+test("dice result stays visible on a race turn", async () => {
+  await press("Review table");
+  await press("Snakes and Ladders");
+  await press("Roll dice");
+  expect(screen.getByText(/Rolled [1-6]/)).toBeTruthy();
+  expect(screen.getByText(/Player 2 to play/)).toBeTruthy();
+});
+test("AI answers the opening move", async () => {
+  await press("1 vs AI");
+  await press("Review table");
+  await press("Tic-Tac-Toe");
+  await fireEvent.press(screen.getByLabelText("A1"));
+  expect(await screen.findByText("○", {}, { timeout: 3000 })).toBeTruthy();
+});

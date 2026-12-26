@@ -158,17 +158,21 @@ export function Board({
       case "ludo": {
         bg = track.includes(i) ? paper : "#E6E2D1";
         for (let p = 0; p < 4; p++) {
-          if ((p === 0 || p === 3 ? x < 6 : x > 8) && (p < 2 ? y < 6 : y > 8))
-            bg = colors[p];
+          const home =
+            (t.n === 2
+              ? [pieces[0], "#D5D8D0", pieces[1], "#D5D8D0"]
+              : pieces.slice(0, t.n))[p] || "#D5D8D0";
+          if ((p < 2 ? x < 6 : x > 8) && (p === 1 || p === 2 ? y < 6 : y > 8))
+            bg = home;
           if (
             range(6).some((d) => spot(p * 4, 51 + d, 4) === i) ||
             spot(p * 4, 0, 4) === i
           )
-            bg = colors[p];
+            bg = home;
         }
         if (safe.includes(i)) text = "★";
         if (i === 112) text = "◆";
-        recent = false;
+        recent = t.last >= 0 && spot(t.last, t.extra[t.last], t.n) === i;
         enabled = false;
         break;
       }
@@ -302,8 +306,15 @@ export function Board({
               justifyContent: "center",
             }}
           >
-            {tokens.slice(0, 4).map((j) => {
-              const d = tokens.length > 1 ? u * 0.48 : u * 0.94;
+            {tokens.map((j) => {
+              const d =
+                tokens.length > 9
+                  ? u * 0.24
+                  : tokens.length > 4
+                    ? u * 0.32
+                    : tokens.length > 1
+                      ? u * 0.48
+                      : u * 0.94;
               return (
                 <Text
                   key={j}

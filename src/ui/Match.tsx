@@ -12,6 +12,7 @@ import { catalog } from "../core/registry";
 import { games, choose, type Id } from "../games";
 import { start, move } from "../games/base";
 import { jump } from "../games/strategy";
+import { Die } from "./Die";
 import { Board, marks, pieces } from "./Board";
 import { s, green, ink, paper } from "./theme";
 import { Transition } from "./Transition";
@@ -130,7 +131,15 @@ export function Match({
     const next = move(g, t, i);
     if (t === next) return;
     lock.current = true;
-    cue(next.winner ? "review" : "tap");
+    cue(
+      next.winner
+        ? "win"
+        : id === "snakes" || (id === "ludo" && i === -1)
+          ? "dice"
+          : /Captur|Hit|Flipped|Claimed/.test(next.message)
+            ? "capture"
+            : "tap",
+    );
     select(next.target >= 0 && id === "checkers" ? next.target : -1);
     hide(privateGame && !next.winner);
     set(next);
@@ -231,6 +240,9 @@ export function Match({
             >
               {status}
             </Text>
+            {race && t.message.startsWith("Rolled") && (
+              <Die value={Number(t.message[7])} turn={t} motion={motion} />
+            )}
             {!!t.message && (
               <Text style={{ color: paper, fontSize: 16 }}>{t.message}</Text>
             )}
