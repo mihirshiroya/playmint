@@ -9,10 +9,12 @@ import { range, type State } from "../games/base";
 import { games, type Id } from "../games";
 import { block } from "../games/lines";
 import { owner } from "../games/strategy";
-import { portals, safe, spot, track } from "../games/table";
-import { colors, ink, paper } from "./theme";
-import { Transition } from "./Transition";
-
+import { portals, spot } from "../games/table";
+import { Feedback, Marble, Surface } from "./Surface";
+import palettes from "./palettes.json";
+import { useEffect, useRef } from "react";
+export const pieces = ["#FF7155", "#529CFF", "#FFC837", "#48D791"];
+export const marks = ["×", "○", "△", "◇"];
 type Props = {
   id: Id;
   state: State;
@@ -23,8 +25,7 @@ type Props = {
   motion: boolean;
   defense?: boolean;
 };
-export const pieces = ["#FF926D", "#57D7D1", "#FFD450", "#BCABFF"];
-export const marks = ["×", "○", "△", "◇"];
+const ink = "#161934";
 export function Board({
   id,
   state: t,
@@ -36,206 +37,278 @@ export function Board({
   defense,
 }: Props) {
   const { w, h } = games[id];
-  const size = Math.floor(Math.min(useWindowDimensions().width - 56, 564) / w);
-  const u = zoom ? Math.max(44, size) : size;
+  const { rim, bed } = palettes[id];
+  const available = Math.min(useWindowDimensions().width - 58, 560);
+  const u = zoom ? Math.max(48, available / w) : available / w;
   const seaIndex = defense ? 2 - t.turn : t.turn - 1;
+  const previous = useRef(t);
+  useEffect(() => {
+    previous.current = t;
+  }, [t]);
+  const old = previous.current;
+  const mono = ["go", "gomoku", "reversi"].includes(id);
   function cell(i: number) {
     const x = i % w,
       y = Math.floor(i / w),
+      v = t.b[i],
       odd = (x + y) % 2;
-    let v = t.b[i],
-      bg = odd ? "#F6EFDB" : "#FFF9EB",
-      text = "",
-      piece = 0,
+    let player = v,
       action = i,
       enabled = legal.includes(i),
-      fg = ink,
-      scale = 0.6;
-    let recent = i === t.last,
-      grid = false;
-    switch (id) {
-      case "tic":
-      case "ultimate":
-        text = v ? marks[v - 1] : "";
-        fg = v === 1 ? "#B43618" : "#006459";
-        if (id === "ultimate") {
-          const k = block(i),
-            result = t.extra[k];
-          bg = result
-            ? colors[result - 1] || "#CDCBC0"
-            : t.target === k
-              ? "#FFEDAA"
-              : paper;
-        }
-        break;
-      case "four":
-        bg = "#254A72";
-        piece = v || -1;
-        action = legal.find((j) => j % 7 === x) ?? -1;
-        enabled = action !== -1;
-        break;
-      case "go":
-      case "gomoku":
-        bg = "#EEC182";
-        grid = true;
-        piece = v;
-        if (
-          !v &&
-          [3, Math.floor(w / 2), w - 4].includes(x) &&
-          [3, Math.floor(w / 2), w - 4].includes(y)
-        )
-          text = "•";
-        break;
-      case "reversi":
-        bg = odd ? "#21836D" : "#187961";
-        piece = v;
-        if (enabled) {
-          text = "•";
-          fg = paper;
-        }
-        break;
-      case "checkers": {
-        const source = legal.some((m) => Math.floor(m / 64) === i);
-        const dest = selected >= 0 && legal.includes(selected * 64 + i);
-        bg =
-          selected === i
-            ? "#FFDB68"
-            : dest
-              ? "#AAE7BD"
-              : source
-                ? "#729B87"
-                : odd
-                  ? "#385550"
-                  : "#F7E5C2";
-        piece = owner(v);
-        text = v > 2 ? "♛" : dest ? "•" : "";
-        enabled = source || dest;
-        break;
+      label = "",
+      bg = "transparent",
+      color = ink,
+      font = 0.56;
+    let content: React.ReactNode = null;
+    const recent = i === t.last;
+    const source =
+      id === "checkers" && legal.some((m) => Math.floor(m / 64) === i);
+    const dest =
+      id === "checkers" && selected >= 0 && legal.includes(selected * 64 + i);
+    if (id === "checkers") {
+      player = owner(v);
+      enabled = source || dest;
+      if (dest) {
+        bg = "#BAFF85";
+        label = "•";
       }
-      case "dots":
-        bg = paper;
-        if (!odd) {
-          if (x % 2) {
-            bg = v ? pieces[v - 1] : "#F3E9D2";
-            text = v ? marks[v - 1] : "";
-          } else text = "•";
-        }
-        break;
-      case "sea": {
-        const shot = t.shots[seaIndex][i];
-        bg =
-          shot === 2
-            ? "#FF9168"
-            : shot
-              ? "#C6DAD9"
-              : defense && t.fleets[t.turn - 1][i]
-                ? "#85DED2"
-                : odd
-                  ? "#214B64"
-                  : "#25536C";
-        text =
-          shot === 2
-            ? "×"
-            : shot
-              ? "•"
-              : defense && t.fleets[t.turn - 1][i]
-                ? "◆"
-                : "";
-        enabled = !defense && enabled;
-        recent = false;
-        break;
-      }
-      case "snakes": {
-        const n = (9 - y) * 10 + (y % 2 ? x + 1 : 10 - x),
-          to = portals[n];
-        bg = to ? (to > n ? "#AAE5BA" : "#FFB49D") : bg;
-        text = String(n) + (to ? "\n" + (to > n ? "↑" : "↓") + to : "");
-        scale = to ? 0.33 : 0.4;
-        recent = false;
-        enabled = false;
-        break;
-      }
-      case "ludo": {
-        bg = track.includes(i) ? paper : "#E6E2D1";
-        for (let p = 0; p < 4; p++) {
-          const home =
-            (t.n === 2
-              ? [pieces[0], "#D5D8D0", pieces[1], "#D5D8D0"]
-              : pieces.slice(0, t.n))[p] || "#D5D8D0";
-          if ((p < 2 ? x < 6 : x > 8) && (p === 1 || p === 2 ? y < 6 : y > 8))
-            bg = home;
-          if (
-            range(6).some((d) => spot(p * 4, 51 + d, 4) === i) ||
-            spot(p * 4, 0, 4) === i
-          )
-            bg = home;
-        }
-        if (safe.includes(i)) text = "★";
-        if (i === 112) text = "◆";
-        recent = t.last >= 0 && spot(t.last, t.extra[t.last], t.n) === i;
-        enabled = false;
-        break;
+      if (v > 2) label = "♛";
+    }
+    if (id === "four") {
+      action = legal.find((j) => j % 7 === x) ?? -1;
+      enabled = action !== -1;
+    }
+    if (id === "reversi" && enabled) {
+      label = "•";
+      color = "#B5FFD6";
+    }
+    if (id === "tic" || id === "ultimate") {
+      player = 0;
+      label = marks[v - 1] || "";
+      color = v === 1 ? "#FF573C" : "#206BEE";
+      font = 0.8;
+      if (id === "ultimate") {
+        const k = block(i),
+          result = t.extra[k];
+        if (result)
+          bg = result === -1 ? "#22224448" : pieces[result - 1] + "90";
+        else if (k === t.target) bg = "#FFF34177";
       }
     }
-    const bw = id === "ultimate" ? 2 : 0;
-    const disc =
-      piece < 0
-        ? "#142B44"
-        : id === "go" || id === "reversi" || id === "gomoku"
-          ? piece === 1
-            ? ink
-            : "white"
-          : pieces[piece - 1];
-    const content = piece ? (
-      <View
-        style={{
-          backgroundColor: disc,
-          width: u * 0.8,
-          height: u * 0.8,
-          borderRadius: u,
-          alignItems: "center",
-          justifyContent: "center",
-          borderColor: "#00000035",
-          borderBottomWidth: u * 0.08,
-        }}
-      >
+    if (id === "dots") {
+      player = 0;
+      if (odd) {
+        const lineColor = pieces[v - 1] || "#D7DCF3";
+        content = (
+          <View
+            style={{
+              height: u * (x % 2 ? 0.16 : 1.64),
+              width: u * (x % 2 ? 1.64 : 0.16),
+              borderRadius: u,
+              backgroundColor: lineColor,
+            }}
+          />
+        );
+      } else if (x % 2) {
+        if (v)
+          content = (
+            <View
+              style={{
+                width: u * 1.5,
+                height: u * 1.5,
+                borderRadius: u * 0.3,
+                backgroundColor: pieces[v - 1] + "66",
+                borderStyle: "dashed",
+                borderWidth: 2,
+                borderColor: pieces[v - 1],
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Text
+                style={{ color: ink, fontWeight: "900", fontSize: u * 0.55 }}
+              >
+                {marks[v - 1]}
+              </Text>
+            </View>
+          );
+      } else label = "●";
+    }
+    if (id === "sea") {
+      player = 0;
+      const shot = t.shots[seaIndex][i],
+        ship = defense && t.fleets[t.turn - 1][i];
+      enabled = !defense && enabled;
+      if (ship || shot) {
+        label = shot === 2 ? "×" : shot ? "•" : "◆";
+        content = (
+          <View
+            style={{
+              width: u * 0.78,
+              height: u * 0.78,
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: shot ? u : u * 0.17,
+              backgroundColor:
+                shot === 2 ? "#FF563D" : shot ? "#175079" : "#8CE9FF",
+              borderBottomWidth: 2,
+              borderColor: "#032443",
+            }}
+          >
+            <Text
+              allowFontScaling={false}
+              style={{
+                color: shot ? "white" : bed,
+                fontWeight: "900",
+                fontSize: u * 0.5,
+              }}
+            >
+              {label}
+            </Text>
+          </View>
+        );
+      }
+    }
+    if (id === "snakes" || id === "ludo") {
+      player = 0;
+      enabled = false;
+      const n = (9 - y) * 10 + (y % 2 ? x + 1 : 10 - x);
+      const tokens = range(t.extra.length).filter((j) =>
+        id === "snakes" ? t.extra[j] === n : spot(j, t.extra[j], t.n) === i,
+      );
+      label =
+        id === "snakes"
+          ? String(n) + (portals[n] ? " to " + portals[n] : "")
+          : "";
+      const d =
+        u *
+        (tokens.length > 9
+          ? 0.24
+          : tokens.length > 4
+            ? 0.32
+            : tokens.length > 1
+              ? 0.48
+              : 0.92);
+      content = (
+        <View
+          style={{
+            width: u,
+            height: u,
+            flexDirection: "row",
+            flexWrap: "wrap",
+            alignContent: "center",
+            justifyContent: "center",
+          }}
+        >
+          {id === "snakes" && (
+            <Text
+              allowFontScaling={false}
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 1,
+                color: ink,
+                fontWeight: "900",
+                fontSize: u * 0.27,
+                textShadowColor: "white",
+                textShadowRadius: 2,
+              }}
+            >
+              {n}
+            </Text>
+          )}
+          {tokens.map((j) => {
+            const p = id === "ludo" ? Math.floor(j / 4) : j;
+            const token = (
+              <Marble size={d} color={pieces[p]}>
+                <Text
+                  allowFontScaling={false}
+                  style={{
+                    color: ink,
+                    fontSize: d * 0.54,
+                    lineHeight: d * 0.76,
+                    fontWeight: "900",
+                  }}
+                >
+                  {id === "ludo" ? (j % 4) + 1 : marks[p]}
+                </Text>
+              </Marble>
+            );
+            return (
+              <Feedback
+                key={j}
+                motion={motion && old.extra[j] !== t.extra[j]}
+                kind="pop"
+              >
+                {token}
+              </Feedback>
+            );
+          })}
+        </View>
+      );
+    }
+    if (player) {
+      const paint = mono
+        ? player === 1
+          ? "#242334"
+          : "#FFFCF2"
+        : id === "four" && player === 2
+          ? "#FFCF2F"
+          : pieces[player - 1];
+      content = (
+        <Marble
+          ring={id === "checkers" || id === "four"}
+          color={paint}
+          size={u * (id === "four" ? 0.76 : 0.82)}
+        >
+          {id === "checkers" && (
+            <Text
+              allowFontScaling={false}
+              style={{
+                fontSize: u * (v > 2 ? 0.44 : 0.29),
+                color: v > 2 ? ink : "#FFFFFFAA",
+              }}
+            >
+              {v > 2 ? "♛" : "★"}
+            </Text>
+          )}
+        </Marble>
+      );
+    }
+    if (!content && label)
+      content = (
         <Text
           allowFontScaling={false}
-          style={{ fontSize: u * 0.48, color: ink }}
+          style={{
+            fontWeight: "900",
+            fontSize: u * font,
+            lineHeight: u * 0.97,
+            color,
+            textShadowRadius: 1,
+            textShadowColor: "#24214244",
+            textShadowOffset: { width: 0, height: 2 },
+          }}
         >
-          {text}
+          {label}
         </Text>
-      </View>
-    ) : id === "dots" && odd ? (
-      <View
-        style={{
-          width: x % 2 ? u * 1.4 : u * 0.2,
-          height: x % 2 ? u * 0.2 : u * 1.4,
-          borderRadius: 6,
-          backgroundColor: v ? pieces[v - 1] : "#CDC8B8",
-        }}
-      />
-    ) : (
-      <Text
-        allowFontScaling={false}
-        style={{
-          fontSize: u * scale,
-          textAlign: "center",
-          fontWeight: "900",
-          color: fg,
-        }}
-      >
-        {text}
-      </Text>
-    );
-    const tokens =
-      id === "ludo"
-        ? range(t.extra.length).filter((j) => spot(j, t.extra[j], t.n) === i)
-        : id === "snakes"
-          ? range(t.n).filter(
-              (j) => t.extra[j] === (9 - y) * 10 + (y % 2 ? x + 1 : 10 - x),
-            )
-          : [];
+      );
+    const highlight =
+      id !== "sea" &&
+      id !== "snakes" &&
+      id !== "ludo" &&
+      (source || recent || selected === i);
+    const kind =
+      selected === i
+        ? "select"
+        : id === "four"
+          ? "drop"
+          : id === "reversi" && !recent
+            ? "flip"
+            : "pop";
+    const changed =
+      id === "sea"
+        ? old.shots[seaIndex]?.[i] !== t.shots[seaIndex][i]
+        : v !== old.b[i];
     return (
       <Pressable
         key={i}
@@ -243,101 +316,44 @@ export function Board({
         accessibilityLabel={
           String.fromCharCode(65 + x) +
           (y + 1) +
-          (piece > 0 ? " player " + piece : "") +
-          (text ? " " + text : "")
+          (player ? " player " + player : "") +
+          (label ? " " + label : "")
         }
-        disabled={!enabled}
         onPress={() => tap(action)}
+        disabled={!enabled}
         style={({ pressed }) => ({
           width: u,
           height: u,
-          backgroundColor: pressed ? "#FBE987" : bg,
           alignItems: "center",
           justifyContent: "center",
-          borderColor: recent ? "#E49918" : ink,
-          borderWidth: recent ? 2 : grid || id === "dots" ? 0 : 0.4,
-          ...(bw && !recent
-            ? {
-                borderLeftWidth: x % 3 === 0 ? bw : 0.4,
-                borderTopWidth: y % 3 === 0 ? bw : 0.4,
-              }
-            : {}),
+          backgroundColor: pressed ? "#FFDA6EAA" : bg,
+          transform: [{ scale: pressed && motion ? 0.91 : 1 }],
+          zIndex: pressed || selected === i ? 2 : 0,
         })}
       >
-        {grid && (
-          <>
-            <View
-              style={{
-                position: "absolute",
-                height: 1,
-                left: x ? 0 : u / 2,
-                right: x === w - 1 ? u / 2 : 0,
-                backgroundColor: "#825B32",
-              }}
-            />
-            <View
-              style={{
-                position: "absolute",
-                width: 1,
-                top: y ? 0 : u / 2,
-                bottom: y === h - 1 ? u / 2 : 0,
-                backgroundColor: "#825B32",
-              }}
-            />
-          </>
-        )}
-        {recent && motion ? (
-          <Transition key={i} enabled>
-            {content}
-          </Transition>
-        ) : (
-          content
-        )}
-        {!!tokens.length && (
+        {highlight && (
           <View
             pointerEvents="none"
             style={{
               position: "absolute",
-              width: u,
-              height: u,
-              flexDirection: "row",
-              flexWrap: "wrap",
-              alignContent: "center",
-              justifyContent: "center",
+              width: u * 0.96,
+              height: u * 0.96,
+              borderRadius: id === "ultimate" || id === "tic" ? u * 0.14 : u,
+              borderWidth: selected === i ? 3 : 1.5,
+              borderColor:
+                selected === i ? "#FFEA48" : recent ? "#EF9C13" : "#B1FF9E",
             }}
-          >
-            {tokens.map((j) => {
-              const d =
-                tokens.length > 9
-                  ? u * 0.24
-                  : tokens.length > 4
-                    ? u * 0.32
-                    : tokens.length > 1
-                      ? u * 0.48
-                      : u * 0.94;
-              return (
-                <Text
-                  key={j}
-                  allowFontScaling={false}
-                  style={{
-                    width: d,
-                    height: d,
-                    borderRadius: d / 2,
-                    textAlign: "center",
-                    color: ink,
-                    lineHeight: d * 0.9,
-                    fontWeight: "900",
-                    fontSize: d * 0.66,
-                    borderWidth: 1,
-                    backgroundColor:
-                      pieces[id === "ludo" ? Math.floor(j / 4) : j],
-                  }}
-                >
-                  {id === "ludo" ? (j % 4) + 1 : marks[j]}
-                </Text>
-              );
-            })}
-          </View>
+          />
+        )}
+        {content &&
+        (changed || selected === i) &&
+        id !== "ludo" &&
+        id !== "snakes" ? (
+          <Feedback motion={motion} kind={kind} distance={u * y}>
+            {content}
+          </Feedback>
+        ) : (
+          content
         )}
       </Pressable>
     );
@@ -345,14 +361,36 @@ export function Board({
   return (
     <ScrollView
       horizontal
-      contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}
+      contentContainerStyle={{
+        flexGrow: 1,
+        justifyContent: "center",
+        paddingBottom: 8,
+      }}
     >
-      <View style={{ backgroundColor: ink, padding: 5, borderRadius: 10 }}>
-        {range(h).map((y) => (
-          <View key={y} style={{ flexDirection: "row" }}>
-            {range(w).map((x) => cell(y * w + x))}
-          </View>
-        ))}
+      <View
+        style={{
+          backgroundColor: rim,
+          padding: 7,
+          borderRadius: 20,
+          borderBottomWidth: 5,
+          borderColor: ink,
+        }}
+      >
+        <View
+          style={{
+            width: w * u,
+            height: h * u,
+            borderRadius: 12,
+            overflow: "hidden",
+          }}
+        >
+          <Surface id={id} duo={t.n === 2} />
+          {range(h).map((y) => (
+            <View key={y} style={{ flexDirection: "row" }}>
+              {range(w).map((x) => cell(y * w + x))}
+            </View>
+          ))}
+        </View>
       </View>
     </ScrollView>
   );
