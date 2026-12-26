@@ -71,10 +71,52 @@ for (const g of Object.values(games))
     let seed = 47;
     const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     let s = start(g, 2, rng);
-    for (let t = 0; t < (g === go ? 20 : 1000) && !s.winner; t++) {
+    for (let t = 0; t < 1000 && !s.winner; t++) {
       const next = move(g, s, choose(g, s, rng), rng);
       assert.notEqual(s, next);
       s = next;
     }
-    if (g !== go) assert.ok(s.winner);
+    assert.ok(s.winner);
   });
+test("Go ko rejects immediate recapture", () => {
+  const s = start(go);
+  for (const i of [1, 19, 39]) s.b[i] = 1;
+  for (const i of [20, 2, 22, 40]) s.b[i] = 2;
+  const after = move(go, s, 21);
+  assert.equal(after.b[20], 0);
+  assert.equal(move(go, after, 20), after);
+});
+test("crowning ends a jump even with a backward capture available", () => {
+  const s = start(checkers);
+  s.b.fill(0);
+  s.b[17] = 1;
+  s.b[10] = s.b[12] = 2;
+  const next = move(checkers, s, 17 * 64 + 3);
+  assert.equal(next.turn, 2);
+  assert.equal(next.b[3], 3);
+});
+test("Ludo captures on shared routes and requires exact home", () => {
+  let s = start(ludo);
+  s.extra[0] = 26;
+  s.extra[4] = 1;
+  s.roll = 1;
+  assert.equal(move(ludo, s, 0).extra[4], -1);
+  s.extra.splice(0, 4, 56, 56, 56, 55);
+  s.roll = 2;
+  assert.deepEqual(ludo.moves(s), []);
+  s.roll = 1;
+  assert.equal(move(ludo, s, 3).winner, 1);
+});
+test("Ultimate awards three boards in a row", () => {
+  const s = start(ultimate);
+  s.extra[0] = s.extra[1] = 1;
+  s.b[6] = s.b[7] = 1;
+  assert.equal(move(ultimate, s, 8).winner, 1);
+});
+test("stacked local seats rotate in all multiplayer games", () => {
+  for (const g of [dots, ludo, snakes]) {
+    const s = start(g, 4);
+    s.turn = 4;
+    assert.equal(move(g, s, g.moves(s)[0], () => 0).turn, 1);
+  }
+});

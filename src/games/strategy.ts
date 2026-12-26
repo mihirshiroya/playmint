@@ -128,7 +128,7 @@ function place(s: State, i: number) {
     }
   if (
     (!captures && !group(b, i).border.has(0)) ||
-    (captures && s.history.includes(b.join("")))
+    s.history.includes(b.join(""))
   )
     return;
   return { b, captures };
