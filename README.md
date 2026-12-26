@@ -1,6 +1,22 @@
 # Turntable
 
-Playmint's offline React Native table planner for Android and iOS. Choose Solo, 1 vs AI or Local (2–4), optionally enter names, and review or edit the table. The AI seat is a placeholder for a future game. Names and sound preferences reset on cold launch.
+An offline React Native board game collection for Android and iOS. Choose seats, tap **Review table**, then choose a game. Use **Menu** to pause, toggle sound or leave. Names, settings and matches stay in memory. Closing the app ends the match.
+
+Local play shares one device. All eleven games support two people or one person against the computer. Solo lets you practise both sides except in Hidden Fleet. Three or four local players can choose Dots and Boxes, Ludo or Snakes and Ladders. Tic-Tac-Toe searches the full game tree. Other computer players use lightweight move preferences or dice rolls.
+
+| Game | Rules in this build |
+| --- | --- |
+| Checkers | 8×8 English-style play with mandatory jumps, short kings and a draw after 80 quiet king moves |
+| Tic-Tac-Toe | 3×3, three in a line |
+| Four in a Row | 7×6 gravity grid, tap any cell in a column |
+| Gomoku | 15×15 freestyle, five or more wins |
+| Reversi | 8×8, automatic passes, most discs wins |
+| Go | 19×19, positional superko, area scoring and 7.5 komi. Capture dead groups before two passes |
+| Hidden Fleet | 10×10, automatic placement of ships sized 5, 4, 3, 3 and 2. Hit all 17 segments |
+| Dots and Boxes | 5×5 dots, 16 boxes. Completing a box earns another turn |
+| Ultimate Tic-Tac-Toe | 9×9, play anywhere open if sent to a closed board |
+| Ludo | Four tokens per seat, six to enter, star safety, no blockades, third consecutive six forfeits the roll, exact finish |
+| Snakes and Ladders | Start on 1, follow numbered arrows, exact roll to 100 |
 
 ## Development
 
@@ -19,4 +35,4 @@ Record OS, device, build ID and any failures for a small Android phone and an iP
 - Compare normal and reduced motion. Listen for selection, review and edit cues, then mute them. Check haptics on supported hardware.
 - Record how many of ten first-time users finish unaided in 30 seconds. Target at least nine.
 
-Gameplay awaits a chosen concept and rules.
+- Try the large Go board in zoom mode, pass a Hidden Fleet match between two people, and check roll, capture and win cues. Confirm pause on background and rematch after a result.
