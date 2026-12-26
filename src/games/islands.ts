@@ -60,8 +60,13 @@ export const drift = tiles(island, {
     if (s.b[24] === s.turn) s.extra[s.turn - 1]++;
     finish(s, 36, shove);
   },
-  weight: (s, m) =>
-    (to(m) === 24 ? 6 : 0) + (s.b[to(m)] ? 4 : 0) - near[to(m)].length * 0.05,
+  weight(s, m) {
+    const a = from(m),
+      b = to(m);
+    const push = s.b[b] ? (rays[b][rays[a].indexOf(b)] < 0 ? 16 : 4) : 0;
+    const center = b === 24 ? 12 : a === 24 ? -10 : 0;
+    return push + center - Math.max(...island.coords(b).map(Math.abs));
+  },
 });
 function leap(s: State) {
   return cells.flatMap((a) =>

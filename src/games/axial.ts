@@ -145,10 +145,11 @@ export const chinese = tiles(star, {
   title: "Chinese Checkers",
   multi: true,
   pair: true,
-  help: "Choose a marble, then a highlighted step or jump destination. Chain jumps in one tap. Fill the opposite camp with all ten marbles. Three repeated positions draw.",
+  help: "Choose a marble, then a highlighted step or jump destination. Chain jumps in one tap. Fill the opposite camp with all ten marbles. Blocked seats skip. A third occurrence draws.",
   setup(s) {
     for (const i of star.cells)
       for (let p = 1; p <= s.n; p++) if (progress(i, p, s.n) < -4) s.b[i] = p;
+    s.history = [s.turn + s.b.join("")];
   },
   moves: (s) =>
     star.cells.flatMap((i) => (s.b[i] === s.turn ? hops(s, i) : [])),
@@ -162,7 +163,11 @@ export const chinese = tiles(star, {
     )
       s.winner = s.turn;
     else {
-      advance(s);
+      for (let n = 0; n < s.n; n++) {
+        advance(s);
+        if (chinese.moves(s).length) break;
+        if (n === s.n - 1) s.winner = -1;
+      }
       const key = s.turn + s.b.join("");
       s.history = [...s.history, key];
       if (s.history.filter((v) => v === key).length >= 3) s.winner = -1;
@@ -173,7 +178,8 @@ export const chinese = tiles(star, {
     return (
       (dist(to(m)) - dist(from(m))) * 5 -
       dist(from(m)) +
-      (dist(to(m)) > 4 ? 2 : 0)
+      (dist(to(m)) > 4 ? 15 : 0) -
+      (dist(from(m)) > 4 ? 15 : 0)
     );
   },
 });

@@ -89,3 +89,23 @@ test("outward slide and conserved flock sizes", () => {
     32,
   );
 });
+test("Drift pursues the center and scores without abandoning it", () => {
+  const g = originals.drift;
+  let s = start(g);
+  for (let i = 0; i < 4; i++)
+    s = move(
+      g,
+      s,
+      choose(g, s, () => 0.5),
+    );
+  assert.ok(s.extra[0] >= 1);
+  assert.equal(s.b[24], 1);
+});
+test("Chinese Checkers ends with the tenth marble", () => {
+  const s = start(chinese);
+  s.b.fill(0);
+  for (const i of star.cells) if (star.coords(i)[1] > 4) s.b[i] = 1;
+  s.b[13 * 17 + 7] = 0;
+  s.b[12 * 17 + 7] = 1;
+  assert.equal(move(chinese, s, pack(12 * 17 + 7, 13 * 17 + 7)).winner, 1);
+});
