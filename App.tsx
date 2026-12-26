@@ -1,4 +1,162 @@
-import { Text } from "react-native";
+import { useEffect, useState } from "react";
+import {
+  BackHandler,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
+import { initial, type Draft, type Mode } from "./src/core/roster";
+import { Choice, Seats } from "./src/ui/Seats";
+import { colors, s, green } from "./src/ui/theme";
+import { useEffects } from "./src/ui/effects";
+
+const labels = {
+  solo: "Solo",
+  ai: "1 vs AI",
+  local2: "Local",
+  local3: "Local",
+  local4: "Local",
+};
+const counts = ["local2", "local3", "local4"] as const;
 export default function App() {
-  return <Text>Turntable</Text>;
+  const [draft, setDraft] = useState<Draft>(initial);
+  const [local, setLocal] = useState<(typeof counts)[number]>("local2");
+  const [review, setReview] = useState(false);
+  const { cue, sound, setSound } = useEffects();
+  function select(mode: Mode) {
+    if (mode === draft.mode) return;
+    cue("tap");
+    setDraft({ ...draft, mode });
+  }
+  function navigate(next: boolean) {
+    Keyboard.dismiss();
+    cue(next ? "review" : "edit");
+    setReview(next);
+  }
+  useEffect(() => {
+    if (!review) return;
+    const back = BackHandler.addEventListener("hardwareBackPress", () => {
+      navigate(false);
+      return true;
+    });
+    return () => back.remove();
+  });
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView style={s.page}>
+        <StatusBar style="dark" />
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+        >
+          <ScrollView
+            key={String(review)}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={s.body}
+          >
+            <View style={[s.row, { justifyContent: "space-between" }]}>
+              <View style={s.row}>
+                <View style={{ flexDirection: "row", paddingLeft: 7 }}>
+                  {colors.slice(0, 3).map((backgroundColor) => (
+                    <View
+                      key={backgroundColor}
+                      style={{
+                        backgroundColor,
+                        width: 20,
+                        height: 20,
+                        borderRadius: 12,
+                        marginLeft: -7,
+                        borderWidth: 1,
+                        borderColor: "#192F2C",
+                      }}
+                    />
+                  ))}
+                </View>
+                <Text style={s.text}>Turntable</Text>
+              </View>
+              <Pressable
+                accessibilityLabel="Sound"
+                accessibilityRole="switch"
+                accessibilityState={{ checked: sound }}
+                onPress={() => setSound(!sound)}
+                style={{ minHeight: 48, justifyContent: "center" }}
+              >
+                <Text style={[s.text, { color: green }]}>
+                  Sound {sound ? "on" : "off"}
+                </Text>
+              </Pressable>
+            </View>
+            <Text accessibilityRole="header" style={s.title}>
+              {review ? "Your table" : "Set the table"}
+            </Text>
+            {review ? (
+              <Text style={s.text}>
+                {labels[draft.mode]} ·{" "}
+                {draft.mode === "solo"
+                  ? "1 seat"
+                  : draft.mode === "ai"
+                    ? "2 seats"
+                    : local.slice(-1) + " seats"}
+              </Text>
+            ) : (
+              <>
+                <Text style={s.label}>PLAY MODE</Text>
+                <View style={s.row}>
+                  {(["solo", "ai", local] as const).map((m) => (
+                    <Choice
+                      key={m}
+                      label={labels[m]}
+                      selected={draft.mode === m}
+                      onPress={() => select(m)}
+                    />
+                  ))}
+                </View>
+                {draft.mode === local && (
+                  <>
+                    <Text style={s.label}>PLAYERS</Text>
+                    <View style={s.row}>
+                      {counts.map((m) => (
+                        <Choice
+                          key={m}
+                          label={m.slice(-1)}
+                          selected={local === m}
+                          onPress={() => {
+                            setLocal(m);
+                            select(m);
+                          }}
+                        />
+                      ))}
+                    </View>
+                  </>
+                )}
+                <Text style={s.label}>NAMES · OPTIONAL</Text>
+              </>
+            )}
+            <Seats draft={draft} onChange={review ? undefined : setDraft} />
+            {review && (
+              <Text style={{ color: green, fontSize: 17 }}>
+                Games are coming later. For now, you can review and edit your
+                seats.
+              </Text>
+            )}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => navigate(!review)}
+              style={({ pressed }) => [s.action, pressed && s.pressed]}
+            >
+              <Text style={[s.text, { color: "white" }]}>
+                {review ? "Edit" : "Review table"}
+              </Text>
+            </Pressable>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
 }
