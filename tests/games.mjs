@@ -18,3 +18,26 @@ test("forced sub-board", () => {
   assert.equal(move(ultimate, s, 0), s);
   assert.equal(ultimate.moves(s).length, 9);
 });
+import { checkers, go, reversi } from "../src/games/strategy.ts";
+test("jump chain is mandatory", () => {
+  let s = start(checkers);
+  s.b.fill(0);
+  s.b[40] = 1;
+  s.b[33] = s.b[19] = 2;
+  assert.deepEqual(checkers.moves(s), [40 * 64 + 26]);
+  s = move(checkers, s, 40 * 64 + 26);
+  assert.equal(s.target, 26);
+  assert.equal(move(checkers, s, 26 * 64 + 12).winner, 1);
+});
+test("reversi flips", () => {
+  assert.equal(move(reversi, start(reversi), 19).b[27], 1);
+});
+test("Go captures and rejects suicide before pass scoring", () => {
+  let s = start(go);
+  s.b[0] = 2;
+  s.b[1] = 1;
+  s = move(go, s, 19);
+  assert.equal(s.b[0], 0);
+  assert.equal(move(go, s, 0), s);
+  assert.equal(move(go, move(go, s, 361), 361).winner, 1);
+});
