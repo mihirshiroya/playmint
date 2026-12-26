@@ -219,8 +219,22 @@ export function Match({
     const timer = setTimeout(() => setMoving(false), ms);
     return () => clearTimeout(timer);
   }, [t, motion, paused]);
+  // Keep the reveal timer local so both peers replay only real card taps.
+  const [concealed, conceal] = useState<typeof t | null>(null);
+  const miss = id === "memory" && t.open?.length === 2;
+  const revealing = miss && concealed !== t;
+  useEffect(() => {
+    if (!revealing || paused) return;
+    const timeout = setTimeout(() => conceal(t), 950);
+    return () => clearTimeout(timeout);
+  }, [revealing, t, paused]);
   const legal =
-    bot || moving || hidden || paused || (link && link.seat !== t.turn)
+    bot ||
+    revealing ||
+    moving ||
+    hidden ||
+    paused ||
+    (link && link.seat !== t.turn)
       ? []
       : options;
   const lock = useRef(false);
@@ -274,10 +288,10 @@ export function Match({
     if (link && link.action !== null) feedback(t, link.action);
   }, [t]);
   useEffect(() => {
-    if (!bot || paused || moving) return;
+    if (!bot || paused || moving || revealing) return;
     const timer = setTimeout(() => act(choose(g, t)), 550);
     return () => clearTimeout(timer);
-  }, [t, paused, moving]);
+  }, [t, paused, moving, revealing]);
   useEffect(() => {
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
       pause((x) => !x);
@@ -564,7 +578,10 @@ export function Match({
             )}
             {cards(false)}
             {id === "memory" || id === "math" ? (
-              <Brain {...board} />
+              <Brain
+                {...board}
+                state={miss && !revealing ? { ...t, open: [] } : t}
+              />
             ) : "map" in g ? (
               <>
                 <Tiles {...board} game={g} />

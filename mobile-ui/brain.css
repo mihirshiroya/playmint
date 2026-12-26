@@ -15,7 +15,7 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 9px;
 }
-.deck input,
+
 .quiz input {
   position: absolute;
   opacity: 0;
@@ -23,7 +23,7 @@
   width: 1px;
   height: 1px;
 }
-.deck label,
+.deck button,
 .answers label {
   display: grid;
   place-items: center;
@@ -38,21 +38,18 @@
     0 3px #12112b,
     inset 0 0 0 2px #ffffff55;
 }
-.deck input:checked + label {
+.deck button.open {
   background: linear-gradient(white, #fff4da);
 }
-.deck input:disabled + label {
-  box-shadow: inset 0 0 0 3px #ff654e;
+.deck button {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  touch-action: manipulation;
+}
+.deck button.open {
+  box-shadow: inset 0 0 0 3px var(--owner, white);
   cursor: default;
-}
-.deck :is(#c2, #c9) + label {
-  box-shadow: inset 0 0 0 3px #459cff;
-}
-.deck input:not(:checked) + label span {
-  display: none;
-}
-.deck input:not(:checked) + label:before {
-  content: "?";
 }
 .hint {
   font-weight: 700;
@@ -96,7 +93,7 @@
   color: #cbff4c;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .deck input:checked + label {
+  .deck button.open {
     animation: reveal 0.32s ease-out;
   }
   .answers input:checked + label {

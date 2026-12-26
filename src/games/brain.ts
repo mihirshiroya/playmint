@@ -6,7 +6,7 @@ export const memory: Game = {
   w: 4,
   h: 4,
   multi: true,
-  help: "Flip two cards. Match their symbols to keep the pair and play again. A miss stays visible until the next player flips a card. Most pairs wins.",
+  help: "Flip two cards. Match their symbols to keep the pair and play again. A miss flips both cards back and passes the turn. Most pairs wins.",
   setup(s, rng) {
     const deck = range(16).map((i) => 1 + (i % 8));
     for (let i = 15; i > 0; i--) {
