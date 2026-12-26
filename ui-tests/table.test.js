@@ -62,3 +62,38 @@ test("sound switch silences cues without blocking navigation", async () => {
   await press("Edit");
   expect(mockPlay).toHaveBeenCalledTimes(2);
 });
+test("play through victory and reset for rematch", async () => {
+  await press("Review table");
+  await press("Tic-Tac-Toe");
+  for (const key of ["A1", "A2", "B1", "B2", "C1"])
+    await fireEvent.press(screen.getByLabelText(key));
+  expect(screen.getByText(/Player 1 wins/)).toBeTruthy();
+  await press("Rematch");
+  expect(screen.getByLabelText("A1")).toBeTruthy();
+});
+test("fleet handoff hides boards", async () => {
+  await press("Review table");
+  await press("Hidden Fleet");
+  await press("Reveal board");
+  await fireEvent.press(screen.getAllByLabelText("A1")[0]);
+  expect(screen.getByText("Pass to Player 2")).toBeTruthy();
+  expect(screen.queryByText("YOUR FLEET")).toBeNull();
+});
+test.each([
+  "Checkers",
+  "Gomoku",
+  "Go",
+  "Reversi",
+  "Dots and Boxes",
+  "Ultimate Tic-Tac-Toe",
+  "Four in a Row",
+  "Ludo",
+  "Snakes and Ladders",
+])("open and leave %s", async (title) => {
+  await press("Review table");
+  await press(title);
+  expect(screen.getByText(/Player 1 to play/)).toBeTruthy();
+  await press("Menu");
+  await press("Leave match");
+  expect(screen.getByText("Your table")).toBeTruthy();
+});

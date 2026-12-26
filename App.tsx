@@ -1,3 +1,5 @@
+import { Match, Library } from "./src/ui/Match";
+import type { Id } from "./src/games";
 import { Transition, useMotion } from "./src/ui/Transition";
 import { useEffect, useState } from "react";
 import {
@@ -26,6 +28,7 @@ const labels = {
 };
 const counts = ["local2", "local3", "local4"] as const;
 export default function App() {
+  const [game, pick] = useState<Id | null>(null);
   const motion = useMotion();
   const [draft, setDraft] = useState<Draft>(initial);
   const [local, setLocal] = useState<(typeof counts)[number]>("local2");
@@ -42,7 +45,7 @@ export default function App() {
     setReview(next);
   }
   useEffect(() => {
-    if (!review) return;
+    if (!review || game) return;
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
       navigate(false);
       return true;
@@ -53,115 +56,136 @@ export default function App() {
     <SafeAreaProvider>
       <SafeAreaView style={s.page}>
         <StatusBar style="dark" />
-        <KeyboardAvoidingView
-          style={{ flex: 1 }}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-        >
-          <ScrollView
-            key={String(review)}
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={s.body}
+        {game ? (
+          <Match
+            id={game}
+            draft={draft}
+            cue={cue}
+            motion={motion}
+            sound={sound}
+            setSound={setSound}
+            exit={() => {
+              cue("edit");
+              pick(null);
+            }}
+          />
+        ) : (
+          <KeyboardAvoidingView
+            style={{ flex: 1 }}
+            behavior={Platform.OS === "ios" ? "padding" : undefined}
           >
-            <View style={[s.row, { justifyContent: "space-between" }]}>
-              <View style={s.row}>
-                <View style={{ flexDirection: "row", paddingLeft: 7 }}>
-                  {colors.slice(0, 3).map((backgroundColor) => (
-                    <View
-                      key={backgroundColor}
-                      style={{
-                        backgroundColor,
-                        width: 20,
-                        height: 20,
-                        borderRadius: 12,
-                        marginLeft: -7,
-                        borderWidth: 1,
-                        borderColor: "#192F2C",
-                      }}
-                    />
-                  ))}
-                </View>
-                <Text style={s.text}>Turntable</Text>
-              </View>
-              <Pressable
-                accessibilityLabel="Sound"
-                accessibilityRole="switch"
-                accessibilityState={{ checked: sound }}
-                onPress={() => setSound(!sound)}
-                style={{ minHeight: 48, justifyContent: "center" }}
-              >
-                <Text style={[s.text, { color: green }]}>
-                  Sound {sound ? "on" : "off"}
-                </Text>
-              </Pressable>
-            </View>
-            <Transition enabled={motion} reverse={!review}>
-              <Text accessibilityRole="header" style={s.title}>
-                {review ? "Your table" : "Set the table"}
-              </Text>
-              {review ? (
-                <Text style={s.text}>
-                  {labels[draft.mode]} ·{" "}
-                  {draft.mode === "solo"
-                    ? "1 seat"
-                    : draft.mode === "ai"
-                      ? "2 seats"
-                      : local.slice(-1) + " seats"}
-                </Text>
-              ) : (
-                <>
-                  <Text style={s.label}>PLAY MODE</Text>
-                  <View style={s.row}>
-                    {(["solo", "ai", local] as const).map((m) => (
-                      <Choice
-                        key={m}
-                        label={labels[m]}
-                        selected={draft.mode === m}
-                        onPress={() => select(m)}
+            <ScrollView
+              key={String(review)}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={s.body}
+            >
+              <View style={[s.row, { justifyContent: "space-between" }]}>
+                <View style={s.row}>
+                  <View style={{ flexDirection: "row", paddingLeft: 7 }}>
+                    {colors.slice(0, 3).map((backgroundColor) => (
+                      <View
+                        key={backgroundColor}
+                        style={{
+                          backgroundColor,
+                          width: 20,
+                          height: 20,
+                          borderRadius: 12,
+                          marginLeft: -7,
+                          borderWidth: 1,
+                          borderColor: "#192F2C",
+                        }}
                       />
                     ))}
                   </View>
-                  {draft.mode === local && (
-                    <>
-                      <Text style={s.label}>PLAYERS</Text>
-                      <View style={s.row}>
-                        {counts.map((m) => (
-                          <Choice
-                            key={m}
-                            label={m.slice(-1)}
-                            selected={local === m}
-                            onPress={() => {
-                              setLocal(m);
-                              select(m);
-                            }}
-                          />
-                        ))}
-                      </View>
-                    </>
-                  )}
-                  <Text style={s.label}>NAMES · OPTIONAL</Text>
-                </>
-              )}
-              <Transition key={draft.mode} enabled={motion && !review}>
-                <Seats draft={draft} onChange={review ? undefined : setDraft} />
+                  <Text style={s.text}>Turntable</Text>
+                </View>
+                <Pressable
+                  accessibilityLabel="Sound"
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: sound }}
+                  onPress={() => setSound(!sound)}
+                  style={{ minHeight: 48, justifyContent: "center" }}
+                >
+                  <Text style={[s.text, { color: green }]}>
+                    Sound {sound ? "on" : "off"}
+                  </Text>
+                </Pressable>
+              </View>
+              <Transition enabled={motion} reverse={!review}>
+                <Text accessibilityRole="header" style={s.title}>
+                  {review ? "Your table" : "Set the table"}
+                </Text>
+                {review ? (
+                  <Text style={s.text}>
+                    {labels[draft.mode]} ·{" "}
+                    {draft.mode === "solo"
+                      ? "1 seat"
+                      : draft.mode === "ai"
+                        ? "2 seats"
+                        : local.slice(-1) + " seats"}
+                  </Text>
+                ) : (
+                  <>
+                    <Text style={s.label}>PLAY MODE</Text>
+                    <View style={s.row}>
+                      {(["solo", "ai", local] as const).map((m) => (
+                        <Choice
+                          key={m}
+                          label={labels[m]}
+                          selected={draft.mode === m}
+                          onPress={() => select(m)}
+                        />
+                      ))}
+                    </View>
+                    {draft.mode === local && (
+                      <>
+                        <Text style={s.label}>PLAYERS</Text>
+                        <View style={s.row}>
+                          {counts.map((m) => (
+                            <Choice
+                              key={m}
+                              label={m.slice(-1)}
+                              selected={local === m}
+                              onPress={() => {
+                                setLocal(m);
+                                select(m);
+                              }}
+                            />
+                          ))}
+                        </View>
+                      </>
+                    )}
+                    <Text style={s.label}>NAMES · OPTIONAL</Text>
+                  </>
+                )}
+                <Transition key={draft.mode} enabled={motion && !review}>
+                  <Seats
+                    draft={draft}
+                    onChange={review ? undefined : setDraft}
+                  />
+                </Transition>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => navigate(!review)}
+                  style={({ pressed }) => [s.action, pressed && s.pressed]}
+                >
+                  <Text style={[s.text, { color: "white" }]}>
+                    {review ? "Edit" : "Review table"}
+                  </Text>
+                </Pressable>
+                {review && (
+                  <Library
+                    draft={draft}
+                    pick={(id) => {
+                      cue("review");
+                      pick(id);
+                    }}
+                  />
+                )}
               </Transition>
-              {review && (
-                <Text style={{ color: green, fontSize: 17 }}>
-                  Games are coming later. For now, you can review and edit your
-                  seats.
-                </Text>
-              )}
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => navigate(!review)}
-                style={({ pressed }) => [s.action, pressed && s.pressed]}
-              >
-                <Text style={[s.text, { color: "white" }]}>
-                  {review ? "Edit" : "Review table"}
-                </Text>
-              </Pressable>
-            </Transition>
-          </ScrollView>
-        </KeyboardAvoidingView>
+            </ScrollView>
+          </KeyboardAvoidingView>
+        )}
       </SafeAreaView>
     </SafeAreaProvider>
   );
