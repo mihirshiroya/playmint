@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Memory Match · Turntable</title
+  ><link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="brain.css" />
+  <body>
+    <main style="--top: #69eecd">
+      <section class="match">
+        <header>
+          <a class="round" href="#leave" aria-label="Exit"
+            ><i aria-hidden="true">&#58017;</i></a
+          >Local match<a class="round" href="#pause" aria-label="Pause"
+            ><i aria-hidden="true">&#57646;</i></a
+          >
+        </header>
+        <h1 style="--size: 13cqw">Memory Match</h1>
+        <div class="players">
+          <div class="line active" style="--seat: #ff654e">
+            <span class="avatar" style="--tone: #ff654e"
+              ><span class="art pawn"></span></span
+            ><span>James<small>Turn · 1 pair</small></span>
+          </div>
+        </div>
+        <div class="deck">
+          <input type="checkbox" id="c0" checked /><label
+            for="c0"
+            aria-label="Card 1"
+            ><span>🍓</span></label
+          ><input type="checkbox" id="c1" /><label for="c1" aria-label="Card 2"
+            ><span>🚀</span></label
+          ><input type="checkbox" id="c2" checked disabled /><label
+            for="c2"
+            aria-label="Card 3"
+            ><span>🌈</span></label
+          ><input type="checkbox" id="c3" /><label for="c3" aria-label="Card 4"
+            ><span>🐙</span></label
+          ><input type="checkbox" id="c4" checked disabled /><label
+            for="c4"
+            aria-label="Card 5"
+            ><span>⚡</span></label
+          ><input type="checkbox" id="c5" /><label for="c5" aria-label="Card 6"
+            ><span>🥑</span></label
+          ><input type="checkbox" id="c6" /><label for="c6" aria-label="Card 7"
+            ><span>🍓</span></label
+          ><input type="checkbox" id="c7" /><label for="c7" aria-label="Card 8"
+            ><span>🍉</span></label
+          ><input type="checkbox" id="c8" /><label for="c8" aria-label="Card 9"
+            ><span>🦋</span></label
+          ><input type="checkbox" id="c9" checked disabled /><label
+            for="c9"
+            aria-label="Card 10"
+            ><span>🌈</span></label
+          ><input type="checkbox" id="c10" checked disabled /><label
+            for="c10"
+            aria-label="Card 11"
+            ><span>⚡</span></label
+          ><input type="checkbox" id="c11" /><label
+            for="c11"
+            aria-label="Card 12"
+            ><span>🚀</span></label
+          ><input type="checkbox" id="c12" /><label
+            for="c12"
+            aria-label="Card 13"
+            ><span>🍉</span></label
+          ><input type="checkbox" id="c13" /><label
+            for="c13"
+            aria-label="Card 14"
+            ><span>🐙</span></label
+          ><input type="checkbox" id="c14" /><label
+            for="c14"
+            aria-label="Card 15"
+            ><span>🥑</span></label
+          ><input type="checkbox" id="c15" /><label
+            for="c15"
+            aria-label="Card 16"
+            ><span>🦋</span></label
+          >
+        </div>
+        <p class="hint">Flip a card to find the other strawberry</p>
+        <div class="players lower">
+          <div class="line" style="--seat: #459cff">
+            <span class="avatar" style="--tone: #459cff"
+              ><span class="art win"></span></span
+            ><span>Olivia<small>1 pair</small></span>
+          </div>
+        </div>
+        <details>
+          <summary>How to play</summary>
+          <p>
+            Flip two cards. A pair earns a point and another turn. Most pairs
+            wins. Tap any unlocked card in this demo to flip it back.
+          </p>
+        </details>
+        <a href="draw.html" class="btn"
+          >View result<i aria-hidden="true">&#58227;</i></a
+        >
+        <dialog id="pause">
+          <h2>PAUSED</h2>
+          <span aria-hidden="true" class="art pawn hero"></span
+          ><label class="row"
+            >Sound effects<input type="checkbox" checked /></label
+          ><a class="btn black" href="#"
+            >Resume <i aria-hidden="true">&#57660;</i></a
+          ><a class="btn" href="#leave">Leave match</a>
+        </dialog>
+        <dialog id="leave">
+          <h2>LEAVE?</h2>
+          <p>This will end the current match.</p>
+          <a href="library.html" class="btn black"
+            >End match<i aria-hidden="true">&#58326;</i></a
+          ><a class="btn" href="#">Keep playing</a>
+        </dialog>
+        <dialog id="result">
+          <h2>DRAW!</h2>
+          <span class="art team hero"></span>
+          <h3>Memory Match</h3>
+          <a href="#" class="btn black">Rematch</a
+          ><a href="library.html" class="btn">Choose another game</a>
+        </dialog>
+      </section>
+    </main>
+  </body>
+</html>
