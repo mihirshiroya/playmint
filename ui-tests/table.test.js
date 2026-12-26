@@ -111,3 +111,38 @@ test("AI answers the opening move", async () => {
   await fireEvent.press(screen.getByLabelText("A1"));
   expect(await screen.findByText("○", {}, { timeout: 3000 })).toBeTruthy();
 });
+import { games } from "../src/games";
+import { start } from "../src/games/base";
+import { from, to } from "../src/games/axial";
+test.each([
+  "hex",
+  "havannah",
+  "chinese",
+  "drift",
+  "orbit",
+  "bloom",
+  "pulse",
+  "market",
+  "flock",
+])("play an opening turn in %s", async (id) => {
+  const g = games[id],
+    state = start(g);
+  const action = g.moves(state)[0];
+  const cell = (i) =>
+    screen.getByLabelText(
+      new RegExp(
+        "^" +
+          String.fromCharCode(65 + (i % g.w)) +
+          (Math.floor(i / g.w) + 1) +
+          "( |$)",
+      ),
+    );
+  await press("Review table");
+  await press(g.title);
+  if (g.pair) {
+    await fireEvent.press(cell(from(action)));
+    expect(screen.getByText("CHOOSE A GREEN DESTINATION")).toBeTruthy();
+  }
+  await fireEvent.press(cell(to(action)));
+  expect(screen.getByText(/Player 2 to play/)).toBeTruthy();
+});

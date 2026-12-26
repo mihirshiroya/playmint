@@ -1,3 +1,5 @@
+import { Tiles } from "./Tiles";
+import { from, pack } from "../games/axial";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AppState,
@@ -42,6 +44,15 @@ export function Button({
   );
 }
 const icons: Record<Id, string> = {
+  hex: "⬡",
+  havannah: "✧",
+  chinese: "☆",
+  drift: "●",
+  orbit: "◎",
+  bloom: "✿",
+  pulse: "≈",
+  market: "⚓",
+  flock: "☁",
   tic: "×○",
   checkers: "♛",
   four: "●●",
@@ -91,8 +102,12 @@ export function Library({
             <View style={{ flex: 1, gap: 5 }}>
               <Text style={s.text}>{title}</Text>
               <Text style={s.label}>
-                {id === "dots" ? "4 × 4 BOXES" : g.w + " × " + g.h} ·{" "}
-                {g.multi ? "2–4" : "2"} PLAYERS
+                {"map" in g
+                  ? g.map.cells.length + " SPACES"
+                  : id === "dots"
+                    ? "4 × 4 BOXES"
+                    : g.w + " × " + g.h}{" "}
+                · {g.multi ? "2–4" : "2"} PLAYERS
               </Text>
             </View>
             <Text style={s.text}>›</Text>
@@ -168,6 +183,13 @@ export function Match({
     };
   }, []);
   function tap(i: number) {
+    if ("map" in g && g.pair) {
+      if (legal.some((m) => from(m) === i)) {
+        select(selected === i ? -1 : i);
+        cue("tap");
+      } else act(pack(selected, i));
+      return;
+    }
     if (id === "checkers") {
       if (options.some((m) => Math.floor(m / 64) === i)) {
         select(i);
@@ -312,7 +334,20 @@ export function Match({
               HITS
             </Text>
           )}
-          <Board {...board} />
+          {"map" in g ? (
+            <>
+              <Tiles {...board} game={g} />
+              {g.pair && !!legal.length && (
+                <Text style={s.label}>
+                  {selected < 0
+                    ? "SELECT A PIECE"
+                    : "CHOOSE A GREEN DESTINATION"}
+                </Text>
+              )}
+            </>
+          ) : (
+            <Board {...board} />
+          )}
           {id === "sea" && (
             <>
               <Text style={s.label}>YOUR FLEET</Text>
@@ -320,7 +355,7 @@ export function Match({
             </>
           )}
           <View style={s.row}>
-            {g.w >= 8 && (
+            {(g.w >= 8 || "map" in g) && (
               <Button
                 label={zoom ? "Fit board" : "Zoom in"}
                 press={() => setZoom(!zoom)}
