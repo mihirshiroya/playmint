@@ -1,3 +1,4 @@
+import { Transition, useMotion } from "./src/ui/Transition";
 import { useEffect, useState } from "react";
 import {
   BackHandler,
@@ -25,6 +26,7 @@ const labels = {
 };
 const counts = ["local2", "local3", "local4"] as const;
 export default function App() {
+  const motion = useMotion();
   const [draft, setDraft] = useState<Draft>(initial);
   const [local, setLocal] = useState<(typeof counts)[number]>("local2");
   const [review, setReview] = useState(false);
@@ -92,68 +94,72 @@ export default function App() {
                 </Text>
               </Pressable>
             </View>
-            <Text accessibilityRole="header" style={s.title}>
-              {review ? "Your table" : "Set the table"}
-            </Text>
-            {review ? (
-              <Text style={s.text}>
-                {labels[draft.mode]} ·{" "}
-                {draft.mode === "solo"
-                  ? "1 seat"
-                  : draft.mode === "ai"
-                    ? "2 seats"
-                    : local.slice(-1) + " seats"}
+            <Transition enabled={motion} reverse={!review}>
+              <Text accessibilityRole="header" style={s.title}>
+                {review ? "Your table" : "Set the table"}
               </Text>
-            ) : (
-              <>
-                <Text style={s.label}>PLAY MODE</Text>
-                <View style={s.row}>
-                  {(["solo", "ai", local] as const).map((m) => (
-                    <Choice
-                      key={m}
-                      label={labels[m]}
-                      selected={draft.mode === m}
-                      onPress={() => select(m)}
-                    />
-                  ))}
-                </View>
-                {draft.mode === local && (
-                  <>
-                    <Text style={s.label}>PLAYERS</Text>
-                    <View style={s.row}>
-                      {counts.map((m) => (
-                        <Choice
-                          key={m}
-                          label={m.slice(-1)}
-                          selected={local === m}
-                          onPress={() => {
-                            setLocal(m);
-                            select(m);
-                          }}
-                        />
-                      ))}
-                    </View>
-                  </>
-                )}
-                <Text style={s.label}>NAMES · OPTIONAL</Text>
-              </>
-            )}
-            <Seats draft={draft} onChange={review ? undefined : setDraft} />
-            {review && (
-              <Text style={{ color: green, fontSize: 17 }}>
-                Games are coming later. For now, you can review and edit your
-                seats.
-              </Text>
-            )}
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => navigate(!review)}
-              style={({ pressed }) => [s.action, pressed && s.pressed]}
-            >
-              <Text style={[s.text, { color: "white" }]}>
-                {review ? "Edit" : "Review table"}
-              </Text>
-            </Pressable>
+              {review ? (
+                <Text style={s.text}>
+                  {labels[draft.mode]} ·{" "}
+                  {draft.mode === "solo"
+                    ? "1 seat"
+                    : draft.mode === "ai"
+                      ? "2 seats"
+                      : local.slice(-1) + " seats"}
+                </Text>
+              ) : (
+                <>
+                  <Text style={s.label}>PLAY MODE</Text>
+                  <View style={s.row}>
+                    {(["solo", "ai", local] as const).map((m) => (
+                      <Choice
+                        key={m}
+                        label={labels[m]}
+                        selected={draft.mode === m}
+                        onPress={() => select(m)}
+                      />
+                    ))}
+                  </View>
+                  {draft.mode === local && (
+                    <>
+                      <Text style={s.label}>PLAYERS</Text>
+                      <View style={s.row}>
+                        {counts.map((m) => (
+                          <Choice
+                            key={m}
+                            label={m.slice(-1)}
+                            selected={local === m}
+                            onPress={() => {
+                              setLocal(m);
+                              select(m);
+                            }}
+                          />
+                        ))}
+                      </View>
+                    </>
+                  )}
+                  <Text style={s.label}>NAMES · OPTIONAL</Text>
+                </>
+              )}
+              <Transition key={draft.mode} enabled={motion && !review}>
+                <Seats draft={draft} onChange={review ? undefined : setDraft} />
+              </Transition>
+              {review && (
+                <Text style={{ color: green, fontSize: 17 }}>
+                  Games are coming later. For now, you can review and edit your
+                  seats.
+                </Text>
+              )}
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => navigate(!review)}
+                style={({ pressed }) => [s.action, pressed && s.pressed]}
+              >
+                <Text style={[s.text, { color: "white" }]}>
+                  {review ? "Edit" : "Review table"}
+                </Text>
+              </Pressable>
+            </Transition>
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
