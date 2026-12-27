@@ -365,7 +365,12 @@ export function Match({
   }, [t]);
   useEffect(() => {
     if (!bot || paused || moving || revealing) return;
-    const timer = setTimeout(() => act(choose(g, t)), 550);
+    const delay =
+      id === "math" ? 1450 : id === "memory" ? 880 : t.roll ? 550 : 700;
+    const timer = setTimeout(
+      () => act(choose(g, t, Math.random, draft.difficulty)),
+      delay,
+    );
     return () => clearTimeout(timer);
   }, [t, paused, moving, revealing]);
   useEffect(() => {
@@ -539,7 +544,9 @@ export function Match({
             {link
               ? "Wi-Fi · P" + link.seat
               : draft.mode === "ai"
-                ? "1 vs AI"
+                ? id === "snakes"
+                  ? "1 vs AI"
+                  : (draft.difficulty ?? "Moderate") + " AI"
                 : draft.mode === "solo"
                   ? "Practice"
                   : "Local match"}

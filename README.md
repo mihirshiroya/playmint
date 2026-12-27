@@ -2,7 +2,7 @@
 
 An offline React Native board game collection for Android and iOS. Tap **Set up a table**, choose seats, then tap **Review table** and **Choose a game**. Tap any player portrait during setup to choose from 12 characters. Selecting an occupied portrait swaps the two seats’ characters. Use **Menu** to pause, toggle sound or leave. Names, settings and matches stay in memory. Closing the app ends the match.
 
-Local play shares one device. All twenty-two games support two people or one person against the computer. Solo lets you practise both sides except in Battleship. Three or four local players can choose Chinese Checkers, Firefly Garden, Harbor Guilds, Cloud Flocks, Memory Match, Quick Math, Dots and Boxes, Ludo or Snakes and Ladders. Tic-Tac-Toe searches the full game tree. Other computer players use lightweight move preferences or dice rolls.
+Local play shares one device. All twenty-two games support two people or one person against the computer. Solo lets you practise both sides except in Battleship. Three or four local players can choose Chinese Checkers, Firefly Garden, Harbor Guilds, Cloud Flocks, Memory Match, Quick Math, Dots and Boxes, Ludo or Snakes and Ladders. Choose 1 vs AI to select Beginner, Moderate (default) or Expert. Expert searches the full Tic-Tac-Toe tree. Other games use board-specific preferences. Snakes and Ladders is pure chance. See the [simulation results](docs/ai-balance.md).
 
 | Game | Rules in this build |
 | --- | --- |

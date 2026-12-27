@@ -1,4 +1,4 @@
-import { advance, blank, range, step, type Game } from "./base.ts";
+import { advance, blank, range, step, type Game, type State } from "./base.ts";
 function shape(b: number[], i: number, p: number, w: number, h: number) {
   return [
     [1, 0],
@@ -104,3 +104,10 @@ export const ultimate: Game = {
           : 1;
   },
 };
+
+// Keep forced moves above even the longest non-winning Gomoku lines.
+export function lineThreat(g: Game, s: State, i: number) {
+  const k = g === tic ? 3 : g === four ? 4 : 5;
+  const len = (p: number) => Math.max(...shape(s.b, i, p, g.w, g.h));
+  return len(s.turn) >= k ? 2 : len(3 - s.turn) >= k ? 1 : 0;
+}

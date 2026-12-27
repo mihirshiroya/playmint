@@ -205,3 +205,14 @@ test("math answer advances the turn", async () => {
   await fireEvent.press(screen.getAllByLabelText(/^Answer /)[0]);
   expect(screen.getByText(/Player 2 to play/)).toBeTruthy();
 });
+test("computer level defaults to Moderate and follows the match", async () => {
+  await press("1 vs AI");
+  expect(
+    screen.getByRole("radio", { name: "Moderate", selected: true }),
+  ).toBeTruthy();
+  await press("Beginner");
+  await press("Review table");
+  await press("Choose a game");
+  await press("Tic-Tac-Toe");
+  expect(screen.getByText("Beginner AI")).toBeTruthy();
+});

@@ -7,6 +7,7 @@ export type Seat = {
   name: string;
 };
 export type Draft = {
+  difficulty?: import("../games/ai.ts").Difficulty;
   mode: Mode;
   characters?: readonly number[];
   names: readonly [string, string, string, string];

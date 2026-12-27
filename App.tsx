@@ -30,7 +30,7 @@ import Pencil from "lucide-react-native/icons/pencil";
 import ArrowUpRight from "lucide-react-native/icons/arrow-up-right";
 import ArrowRight from "lucide-react-native/icons/arrow-right";
 import { initial, buildRoster, type Draft, type Mode } from "./src/core/roster";
-import { type Id, games } from "./src/games";
+import { type Id, games, levels } from "./src/games";
 import { Transition, useMotion } from "./src/ui/Transition";
 import { useEffects } from "./src/ui/effects";
 import { Match, Library, Button } from "./src/ui/Match";
@@ -485,6 +485,30 @@ export default function App() {
                             ))}
                           </View>
                         )}
+                        {draft.mode === "ai" && (
+                          <>
+                            <Text
+                              style={{ textAlign: "center", fontWeight: "800" }}
+                            >
+                              Computer level
+                            </Text>
+                            <View style={bar}>
+                              {levels.map((level) => (
+                                <Choice
+                                  key={level}
+                                  label={level}
+                                  selected={
+                                    (draft.difficulty ?? "Moderate") === level
+                                  }
+                                  onPress={() => {
+                                    cue("tap");
+                                    setDraft({ ...draft, difficulty: level });
+                                  }}
+                                />
+                              ))}
+                            </View>
+                          </>
+                        )}
                         <Seats draft={draft} onChange={setDraft} />
                         {action("Review table", () => go("review"))}
                         <Button
@@ -497,8 +521,10 @@ export default function App() {
                       <>
                         <Hero art={0} size={size} />
                         <Text style={subtitle}>
-                          {labels[draft.mode]} · {seats}{" "}
-                          {seats === 1 ? "player" : "players"}
+                          {draft.mode === "ai"
+                            ? (draft.difficulty ?? "Moderate") + " AI"
+                            : labels[draft.mode]}{" "}
+                          · {seats} {seats === 1 ? "player" : "players"}
                         </Text>
                         <Seats draft={draft} />
                         {action("Choose a game", () => go("games"))}
