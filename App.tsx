@@ -1,29 +1,57 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useFonts } from "expo-font";
-import { Image } from "react-native";
-import { Wifi } from "./src/ui/Wifi";
-import { Button } from "./src/ui/Match";
-import { Match, Library } from "./src/ui/Match";
-import type { Id } from "./src/games";
-import { Transition, useMotion } from "./src/ui/Transition";
 import { useEffect, useState } from "react";
 import {
   BackHandler,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
-  Text,
+  Pressable,
   View,
+  Text,
+  Image,
+  useWindowDimensions,
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { initial, type Draft, type Mode } from "./src/core/roster";
-import { Choice, Seats } from "./src/ui/Seats";
-import { colors, s, green } from "./src/ui/theme";
+import House from "lucide-react-native/icons/house";
+import Users from "lucide-react-native/icons/users";
+import LayoutGrid from "lucide-react-native/icons/layout-grid";
+import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal";
+import Trophy from "lucide-react-native/icons/trophy";
+import Undo2 from "lucide-react-native/icons/undo-2";
+import Volume2 from "lucide-react-native/icons/volume-2";
+import VolumeX from "lucide-react-native/icons/volume-x";
+import Pencil from "lucide-react-native/icons/pencil";
+import ArrowUpRight from "lucide-react-native/icons/arrow-up-right";
+import ArrowRight from "lucide-react-native/icons/arrow-right";
+import { initial, buildRoster, type Draft, type Mode } from "./src/core/roster";
+import { type Id, games } from "./src/games";
+import { Transition, useMotion } from "./src/ui/Transition";
 import { useEffects } from "./src/ui/effects";
+import { Match, Library, Button } from "./src/ui/Match";
+import { Avatar, Characters } from "./src/ui/Characters";
+import { Seats, Choice } from "./src/ui/Seats";
+import { Wifi } from "./src/ui/Wifi";
+import { s, ink } from "./src/ui/theme";
 
+const pages = {
+  home: ["Turntable", "Welcome!", "#FFF84E"],
+  players: ["Players", "Game on!", "#CBFF4C"],
+  review: ["Your table", "All set!", "#60A5FF"],
+  games: ["Turntable", "Playroom", "#CBFF4C"],
+  settings: ["Turntable", "Settings", "#BDAAFF"],
+  results: ["Turntable", "Results", "#FFAC70"],
+} as const;
+type Page = keyof typeof pages;
+const tabs = [
+  ["home", House],
+  ["players", Users],
+  ["games", LayoutGrid],
+  ["settings", SlidersHorizontal],
+  ["results", Trophy],
+] as const;
 const labels = {
   solo: "Solo",
   ai: "1 vs AI",
@@ -32,174 +60,383 @@ const labels = {
   local4: "Local",
 };
 const counts = ["local2", "local3", "local4"] as const;
+const circle = {
+  width: 50,
+  height: 50,
+  borderRadius: 30,
+  backgroundColor: "white",
+  alignItems: "center",
+  justifyContent: "center",
+} as const;
+const subtitle = {
+  ...s.text,
+  fontSize: 25,
+  letterSpacing: -1,
+  textAlign: "center",
+} as const;
+function Hero({ art, size }: { art: number; size: number }) {
+  const height = size * (art === 3 ? 0.78 : 0.96);
+  return (
+    <View
+      style={{
+        width: size,
+        height,
+        overflow: "hidden",
+        alignSelf: "center",
+        marginTop: art === 3 ? -14 : -19,
+      }}
+    >
+      <Image
+        source={require("./assets/mascots.png")}
+        style={{
+          position: "absolute",
+          width: size * 2,
+          height: size * 2,
+          left: -(art % 2) * size,
+          top: art === 3 ? -size * 1.19 : 0,
+        }}
+      />
+    </View>
+  );
+}
+function Dock({ page, go }: { page: Page; go: (p: Page) => void }) {
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        alignSelf: "center",
+        alignItems: "center",
+        paddingVertical: 10,
+      }}
+    >
+      {tabs.map(([p, Icon]) => {
+        const big = p === "games",
+          active = page === p;
+        return (
+          <Pressable
+            key={p}
+            accessibilityRole="button"
+            accessibilityLabel={p}
+            accessibilityState={{ selected: active }}
+            onPress={() => go(p)}
+            style={({ pressed }) => [
+              circle,
+              {
+                width: big ? 58 : 48,
+                height: big ? 58 : 48,
+                borderWidth: 4,
+                borderColor: ink,
+                backgroundColor: big ? ink : active ? "#fff84e" : "white",
+                marginHorizontal: big ? 14 : -2,
+              },
+              pressed && s.pressed,
+            ]}
+          >
+            <Icon color={big ? "white" : ink} size={21} strokeWidth={1.8} />
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
 export default function App() {
   const [poster] = useFonts({
     Anton: require("@expo-google-fonts/anton/400Regular/Anton_400Regular.ttf"),
   });
-  const [game, pick] = useState<Id | null>(null);
-  const [wifi, showWifi] = useState(false);
-  const motion = useMotion();
+  const [trail, setTrail] = useState<Page[]>(["home"]);
+  const page = trail[trail.length - 1];
+  const [title, heading, tint] = pages[page];
   const [draft, setDraft] = useState<Draft>(initial);
   const [local, setLocal] = useState<(typeof counts)[number]>("local2");
-  const [review, setReview] = useState(false);
-  const { cue, sound, setSound } = useEffects();
-  function select(mode: Mode) {
-    if (mode === draft.mode) return;
-    cue("tap");
-    setDraft({ ...draft, mode });
-  }
-  function navigate(next: boolean) {
+  const [game, pick] = useState<Id | null>(null);
+  const [wifi, showWifi] = useState(false);
+  const [picker, open] = useState(false);
+  const [results, record] = useState<string[]>([]);
+  const effects = useEffects(),
+    { sound, setSound, cue } = effects;
+  const motion = useMotion();
+  const { width, height } = useWindowDimensions();
+  const size = Math.min(
+    width * 0.68,
+    height * (height < 700 ? 0.23 : 0.28),
+    282,
+  );
+  const seats = buildRoster(draft).length;
+  function go(p: Page) {
     Keyboard.dismiss();
-    cue(next ? "review" : "edit");
-    setReview(next);
+    cue("review");
+    setTrail((prev) =>
+      prev.includes(p) ? prev.slice(0, prev.indexOf(p) + 1) : [...prev, p],
+    );
+  }
+  function back() {
+    Keyboard.dismiss();
+    cue("edit");
+    setTrail((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
   }
   useEffect(() => {
-    if (!review || game) return;
-    const back = BackHandler.addEventListener("hardwareBackPress", () => {
-      navigate(false);
+    if (game || wifi || page === "home") return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      back();
       return true;
     });
-    return () => back.remove();
+    return () => sub.remove();
   });
+  function select(mode: Mode) {
+    if (mode !== draft.mode) {
+      cue("tap");
+      setDraft({ ...draft, mode });
+    }
+  }
+  function play(id: Id) {
+    cue("review");
+    pick(id);
+  }
+  function action(text: string, press: () => void) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        onPress={press}
+        style={({ pressed }) => [
+          s.row,
+          {
+            backgroundColor: ink,
+            borderRadius: 36,
+            minHeight: 52,
+            alignItems: "center",
+            flexWrap: "nowrap",
+            justifyContent: "center",
+          },
+          pressed && s.pressed,
+        ]}
+      >
+        <Text style={[s.text, { color: "white" }]}>{text}</Text>
+        {page === "home" ? (
+          <ArrowUpRight color="white" size={19} />
+        ) : (
+          <ArrowRight color="white" size={19} />
+        )}
+      </Pressable>
+    );
+  }
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={s.page}>
+      <SafeAreaView
+        style={[s.page, { backgroundColor: game || wifi ? "white" : tint }]}
+        edges={
+          game || wifi
+            ? ["top", "right", "left", "bottom"]
+            : ["top", "right", "left"]
+        }
+      >
         <StatusBar style="dark" />
         {wifi ? (
-          <Wifi
-            exit={() => showWifi(false)}
-            motion={motion}
-            cue={cue}
-            sound={sound}
-            setSound={setSound}
-          />
+          <Wifi {...effects} motion={motion} exit={() => showWifi(false)} />
         ) : game ? (
           <Match
-            id={game}
-            draft={draft}
-            cue={cue}
+            {...effects}
             motion={motion}
-            sound={sound}
-            setSound={setSound}
+            draft={draft}
+            id={game}
+            onResult={(result) =>
+              record((prev) =>
+                [games[game].title + " · " + result, ...prev].slice(0, 20),
+              )
+            }
             exit={() => {
               cue("edit");
               pick(null);
             }}
           />
         ) : (
-          <LinearGradient
-            colors={[review ? "#CBFF4C" : "#FFF84E", "#fff"]}
-            style={{ flex: 1 }}
-          >
-            <KeyboardAvoidingView
-              style={{ flex: 1 }}
-              behavior={Platform.OS === "ios" ? "padding" : undefined}
-            >
-              <ScrollView
-                key={String(review)}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={s.body}
+          <LinearGradient colors={[tint, "#fff"]} style={{ flex: 1 }}>
+            <SafeAreaView edges={["bottom"]} style={{ flex: 1 }}>
+              <KeyboardAvoidingView
+                style={{ flex: 1 }}
+                behavior={Platform.OS === "ios" ? "padding" : undefined}
               >
-                <View style={[s.row, { justifyContent: "space-between" }]}>
-                  <View style={s.row}>
-                    <View style={{ flexDirection: "row", paddingLeft: 7 }}>
-                      {colors.slice(0, 3).map((backgroundColor) => (
-                        <View
-                          key={backgroundColor}
-                          style={{
-                            backgroundColor,
-                            width: 20,
-                            height: 20,
-                            borderRadius: 12,
-                            marginLeft: -7,
-                            borderWidth: 1,
-                            borderColor: "#192F2C",
-                          }}
-                        />
-                      ))}
-                    </View>
-                    <Text style={s.text}>Turntable</Text>
-                  </View>
-                  <Pressable
-                    accessibilityLabel="Sound"
-                    accessibilityRole="switch"
-                    accessibilityState={{ checked: sound }}
-                    onPress={() => setSound(!sound)}
-                    style={{ minHeight: 48, justifyContent: "center" }}
-                  >
-                    <Text style={[s.text, { color: green }]}>
-                      Sound {sound ? "on" : "off"}
+                <ScrollView
+                  key={page}
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={[
+                    s.body,
+                    { gap: 10, paddingTop: 14, paddingBottom: 10, flexGrow: 1 },
+                  ]}
+                >
+                  <View style={[s.row, { justifyContent: "space-between" }]}>
+                    {page === "home" ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Choose your character"
+                        onPress={() => open(true)}
+                        style={circle}
+                      >
+                        <Avatar id={draft.characters?.[0] ?? 0} />
+                      </Pressable>
+                    ) : (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Back"
+                        onPress={back}
+                        style={circle}
+                      >
+                        <Undo2 color={ink} size={20} />
+                      </Pressable>
+                    )}
+                    <Text
+                      style={[s.text, { fontSize: 22, letterSpacing: -0.8 }]}
+                    >
+                      {title}
                     </Text>
-                  </Pressable>
-                </View>
-                <Transition enabled={motion} reverse={!review}>
-                  <Text
-                    accessibilityRole="header"
-                    style={[
-                      s.title,
-                      {
-                        fontSize: 56,
-                        fontWeight: poster ? "normal" : "900",
-                        fontFamily: poster ? "Anton" : undefined,
-                        textAlign: "center",
-                        textTransform: "uppercase",
-                      },
-                    ]}
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
+                    {page === "review" ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Edit"
+                        onPress={() => go("players")}
+                        style={circle}
+                      >
+                        <Pencil color={ink} size={19} />
+                      </Pressable>
+                    ) : page === "home" || page === "settings" ? (
+                      <Pressable
+                        accessibilityLabel="Sound"
+                        accessibilityRole="switch"
+                        accessibilityState={{ checked: sound }}
+                        onPress={() => setSound(!sound)}
+                        style={circle}
+                      >
+                        {sound ? (
+                          <Volume2 color={ink} />
+                        ) : (
+                          <VolumeX color={ink} />
+                        )}
+                      </Pressable>
+                    ) : (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Open settings"
+                        style={circle}
+                        onPress={() => go("settings")}
+                      >
+                        <SlidersHorizontal color={ink} size={20} />
+                      </Pressable>
+                    )}
+                  </View>
+                  <Transition
+                    enabled={motion}
+                    gap={page === "players" ? 8 : 12}
                   >
-                    {review ? "Your table" : "Set the table"}
-                  </Text>
-                  <View
-                    style={{
-                      alignSelf: "center",
-                      marginTop: -24,
-                      overflow: "hidden",
-                      width: 147,
-                      height: 119,
-                    }}
-                  >
-                    <Image
-                      source={require("./assets/mascots.png")}
+                    <Text
+                      accessibilityRole="header"
+                      adjustsFontSizeToFit
+                      numberOfLines={1}
                       style={{
-                        width: 294,
-                        height: 294,
-                        left: review ? -147 : 0,
-                        top: review ? -170 : -11,
+                        fontFamily: poster ? "Anton" : undefined,
+                        fontWeight: poster ? "normal" : "900",
+                        textAlign: "center",
+                        fontSize: Math.min(width * 0.176, 78),
+                        lineHeight: Math.min(width * 0.22, 96),
+                        includeFontPadding: false,
+                        letterSpacing: -1.6,
+                        color: ink,
+                        textTransform: "uppercase",
                       }}
-                    />
-                  </View>
-                  {review ? (
-                    <Text style={s.text}>
-                      {labels[draft.mode]} ·{" "}
-                      {draft.mode === "solo"
-                        ? "1 seat"
-                        : draft.mode === "ai"
-                          ? "2 seats"
-                          : local.slice(-1) + " seats"}
+                    >
+                      {heading}
                     </Text>
-                  ) : (
-                    <>
-                      <Text style={s.label}>PLAY MODE</Text>
-                      <View style={s.row}>
-                        {(["solo", "ai", local] as const).map((m) => (
-                          <Choice
-                            key={m}
-                            label={labels[m]}
-                            selected={draft.mode === m}
-                            onPress={() => select(m)}
-                          />
-                        ))}
-                      </View>
-                      {draft.mode === local && (
-                        <>
-                          <Text style={s.label}>PLAYERS</Text>
-                          <View style={s.row}>
+                    {page === "home" && (
+                      <>
+                        <Hero size={size} art={0} />
+                        <Text style={subtitle}>Ready to play?</Text>
+                        {action("Set up a table", () => go("players"))}
+                        <View
+                          style={[
+                            s.row,
+                            { justifyContent: "space-around", marginTop: 10 },
+                          ]}
+                        >
+                          {(["checkers", "ludo"] as const).map((id, i) => (
+                            <Pressable
+                              key={id}
+                              accessibilityRole="button"
+                              onPress={() => {
+                                if (!i && seats > 2) {
+                                  setLocal("local2");
+                                  select("local2");
+                                }
+                                play(id);
+                              }}
+                              style={({ pressed }) => [
+                                { width: "45%", alignItems: "center", gap: 4 },
+                                pressed && s.pressed,
+                              ]}
+                            >
+                              <Text
+                                style={{
+                                  position: "absolute",
+                                  left: 0,
+                                  top: -20,
+                                  fontFamily: poster ? "Anton" : undefined,
+                                  fontSize: 68,
+                                  color: "#509aff",
+                                }}
+                              >
+                                {i + 1}
+                              </Text>
+                              <View
+                                style={{
+                                  width: 90,
+                                  height: 90,
+                                  borderRadius: 20,
+                                  borderWidth: 4,
+                                  borderColor: "white",
+                                  backgroundColor: i ? "#FFF84E" : "#5BA8FF",
+                                  transform: [
+                                    { rotate: i ? "10deg" : "-10deg" },
+                                  ],
+                                  overflow: "hidden",
+                                  boxShadow: "0 5px 8px #1112",
+                                }}
+                              >
+                                <Image
+                                  source={require("./assets/mascots.png")}
+                                  style={{
+                                    position: "absolute",
+                                    width: 164,
+                                    height: 164,
+                                    top: -82,
+                                    left: i ? -82 : 0,
+                                  }}
+                                />
+                              </View>
+                              <Text style={s.text}>{games[id].title}</Text>
+                              <Text>{i ? "2–4 players" : "2 players"}</Text>
+                            </Pressable>
+                          ))}
+                        </View>
+                      </>
+                    )}
+                    {page === "players" && (
+                      <>
+                        <Hero art={3} size={size * 0.82} />
+                        <Text style={subtitle}>Build your team</Text>
+                        <View style={bar}>
+                          {(["solo", "ai", local] as const).map((m) => (
+                            <Choice
+                              key={m}
+                              label={labels[m]}
+                              selected={draft.mode === m}
+                              onPress={() => select(m)}
+                            />
+                          ))}
+                        </View>
+                        {draft.mode === local && (
+                          <View style={bar}>
                             {counts.map((m) => (
                               <Choice
                                 key={m}
-                                label={m.slice(-1)}
-                                selected={local === m}
+                                label={m.slice(-1) + " players"}
+                                selected={draft.mode === m}
                                 onPress={() => {
                                   setLocal(m);
                                   select(m);
@@ -207,47 +444,92 @@ export default function App() {
                               />
                             ))}
                           </View>
-                        </>
-                      )}
-                      <Text style={s.label}>NAMES · OPTIONAL</Text>
-                    </>
-                  )}
-                  <Transition key={draft.mode} enabled={motion && !review}>
-                    <Seats
-                      draft={draft}
-                      onChange={review ? undefined : setDraft}
-                    />
+                        )}
+                        <Seats draft={draft} onChange={setDraft} />
+                        {action("Review table", () => go("review"))}
+                        <Button
+                          label="Wi-Fi · Two phones"
+                          press={() => showWifi(true)}
+                        />
+                      </>
+                    )}
+                    {page === "review" && (
+                      <>
+                        <Hero art={0} size={size} />
+                        <Text style={subtitle}>
+                          {labels[draft.mode]} · {seats}{" "}
+                          {seats === 1 ? "player" : "players"}
+                        </Text>
+                        <Seats draft={draft} />
+                        {action("Choose a game", () => go("games"))}
+                      </>
+                    )}
+                    {page === "games" && <Library draft={draft} pick={play} />}
+                    {page === "settings" && (
+                      <>
+                        <Hero art={3} size={size} />
+                        <Button
+                          label={sound ? "Sound on" : "Sound off"}
+                          press={() => setSound(!sound)}
+                        />
+                        <Button
+                          label="Choose character"
+                          press={() => open(true)}
+                        />
+                        <Button
+                          label="Wi-Fi · Two phones"
+                          press={() => showWifi(true)}
+                        />
+                      </>
+                    )}
+                    {page === "results" && (
+                      <>
+                        <Hero art={1} size={size} />
+                        <Text style={subtitle}>
+                          {results.length
+                            ? "Recent local matches"
+                            : "No scores yet"}
+                        </Text>
+                        {results.map((result, i) => (
+                          <Text
+                            key={i}
+                            style={[
+                              s.text,
+                              {
+                                backgroundColor: "white",
+                                borderRadius: 22,
+                                padding: 16,
+                              },
+                            ]}
+                          >
+                            {result}
+                          </Text>
+                        ))}
+                        {action("Choose a game", () => go("games"))}
+                      </>
+                    )}
                   </Transition>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => navigate(!review)}
-                    style={({ pressed }) => [s.action, pressed && s.pressed]}
-                  >
-                    <Text style={[s.text, { color: "white" }]}>
-                      {review ? "Edit" : "Review table"}
-                    </Text>
-                  </Pressable>
-                  {!review && (
-                    <Button
-                      label="Wi-Fi · Two phones"
-                      press={() => showWifi(true)}
-                    />
-                  )}
-                  {review && (
-                    <Library
-                      draft={draft}
-                      pick={(id) => {
-                        cue("review");
-                        pick(id);
-                      }}
-                    />
-                  )}
-                </Transition>
-              </ScrollView>
-            </KeyboardAvoidingView>
+                </ScrollView>
+                <Dock page={page} go={go} />
+              </KeyboardAvoidingView>
+            </SafeAreaView>
+            {picker && (
+              <Characters
+                draft={draft}
+                seat={0}
+                close={() => open(false)}
+                change={setDraft}
+              />
+            )}
           </LinearGradient>
         )}
       </SafeAreaView>
     </SafeAreaProvider>
   );
 }
+const bar = {
+  flexDirection: "row",
+  backgroundColor: "#ffffff88",
+  borderRadius: 34,
+  padding: 3,
+} as const;

@@ -19,12 +19,17 @@ export function Choice({
       accessibilityState={{ checked: selected, selected }}
       onPress={onPress}
       style={({ pressed }) => [
-        s.choice,
+        [
+          s.choice,
+          { minHeight: 42, padding: 4, backgroundColor: "transparent" },
+        ],
         selected && { backgroundColor: ink },
         pressed && s.pressed,
       ]}
     >
-      <Text style={[s.text, selected && { color: "white" }]}>{label}</Text>
+      <Text style={[s.text, { fontSize: 14 }, selected && { color: "white" }]}>
+        {label}
+      </Text>
     </Pressable>
   );
 }

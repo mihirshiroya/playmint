@@ -98,13 +98,46 @@ export function Library({
   draft: Draft;
   pick: (id: Id) => void;
 }) {
-  const all = catalog.filter((entry) => entry.modes.includes(draft.mode));
+  const [filter, setFilter] = useState("All");
+  const featured = ["checkers", "ludo", "tic", "four"];
+  const all = catalog
+    .filter((entry) => entry.modes.includes(draft.mode))
+    .sort(
+      (a, b) =>
+        (featured.indexOf(a.id) + 1 || 99) - (featured.indexOf(b.id) + 1 || 99),
+    );
+  const visible = all.filter(
+    ({ id }) =>
+      filter === "All" ||
+      !!games[id as Id].multi === (filter === "2–4 players"),
+  );
   return (
     <>
-      <Text style={s.label}>
-        {all.length} GAMES ·{" "}
-        {draft.mode === "solo" ? "PRACTICE BOTH SIDES" : "PICK A BOARD"}
-      </Text>
+      <View style={[s.row, { justifyContent: "center", marginBottom: 12 }]}>
+        {(all.some((entry) => !games[entry.id as Id].multi)
+          ? ["All", "2 only", "2–4 players"]
+          : ["All"]
+        ).map((f) => (
+          <Pressable
+            key={f}
+            accessibilityRole="button"
+            accessibilityState={{ selected: filter === f }}
+            onPress={() => setFilter(f)}
+            style={{
+              paddingHorizontal: 13,
+              paddingVertical: 14,
+              borderRadius: 32,
+              backgroundColor: f === filter ? ink : "white",
+            }}
+          >
+            <Text
+              style={{ fontWeight: "700", color: f === filter ? "white" : ink }}
+            >
+              {f === "All" ? "All " + all.length : f}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
       <View
         style={{
           flexDirection: "row",
@@ -113,7 +146,7 @@ export function Library({
           rowGap: 24,
         }}
       >
-        {all.map(({ id, title }, i) => {
+        {visible.map(({ id, title }, i) => {
           const g = games[id as Id],
             tile = order.indexOf(id);
           return (
@@ -143,8 +176,8 @@ export function Library({
               <View
                 style={{
                   backgroundColor: pieces[i % 4],
-                  width: 86,
-                  height: 86,
+                  width: 100,
+                  height: 100,
                   borderRadius: 20,
                   overflow: "hidden",
                   borderWidth: 4,
@@ -160,44 +193,23 @@ export function Library({
                     source={require("../../assets/boards.png")}
                     style={{
                       position: "absolute",
-                      width: 390,
-                      height: 312,
-                      left: -78 * (tile % 5),
-                      top: -78 * Math.floor(tile / 5),
+                      width: 460,
+                      height: 368,
+                      left: -92 * (tile % 5),
+                      top: -92 * Math.floor(tile / 5),
                     }}
                   />
                 )}
-                <Text
-                  style={{
-                    fontSize: 32,
-                    color: ink,
-                    backgroundColor: "#ffffffed",
-                    borderRadius: 15,
-                    paddingHorizontal: 7,
-                    fontWeight: "900",
-                  }}
-                >
-                  {icons[id as Id]}
-                </Text>
+                {tile < 0 && (
+                  <Text style={{ fontSize: 38, fontWeight: "900", color: ink }}>
+                    {id === "memory" ? "🍓" : icons[id as Id]}
+                  </Text>
+                )}
               </View>
               <View style={{ gap: 4, alignItems: "center" }}>
                 <Text style={[s.text, { textAlign: "center" }]}>{title}</Text>
-                <Text
-                  style={[
-                    s.label,
-                    { fontSize: 10, letterSpacing: 0, textAlign: "center" },
-                  ]}
-                >
-                  {"map" in g
-                    ? g.map.cells.length + " SPACES"
-                    : id === "math"
-                      ? "6 ROUNDS"
-                      : id === "memory"
-                        ? "8 PAIRS"
-                        : id === "dots"
-                          ? "4 × 4 BOXES"
-                          : g.w + " × " + g.h}{" "}
-                  · {g.multi ? "2–4" : "2"} PLAYERS
+                <Text style={{ fontSize: 14, color: ink }}>
+                  {g.multi ? "2–4" : "2"} players
                 </Text>
               </View>
             </Pressable>
@@ -208,6 +220,7 @@ export function Library({
   );
 }
 export function Match({
+  onResult,
   link,
   id,
   draft,
@@ -217,6 +230,7 @@ export function Match({
   sound,
   setSound,
 }: {
+  onResult?: (outcome: string) => void;
   link?: import("../network/session").Link;
   id: Id;
   draft: Draft;
@@ -403,6 +417,9 @@ export function Match({
       : t.winner
         ? name(t.winner) + " wins!"
         : name(t.turn) + (bot ? " is thinking…" : " to play");
+  useEffect(() => {
+    if (t.winner) onResult?.(status);
+  }, [t.winner]);
   const race = id === "snakes" || id === "ludo";
   function cards(bottom: boolean) {
     return (

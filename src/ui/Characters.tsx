@@ -1,3 +1,4 @@
+import { useWindowDimensions } from "react-native";
 import { Image, Modal, Pressable, Text, View, ScrollView } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { s } from "./theme";
@@ -95,6 +96,7 @@ export function Characters({
   close: () => void;
   change: (draft: Draft) => void;
 }) {
+  const { height } = useWindowDimensions();
   const ids = draft.characters ?? [0, 1, 2, 3];
   return (
     <Modal transparent animationType="fade" onRequestClose={close}>
@@ -154,7 +156,7 @@ export function Characters({
                       backgroundColor: ids[seat] === id ? "black" : "white",
                     }}
                   >
-                    <Avatar id={id} size={68} />
+                    <Avatar id={id} size={height < 700 ? 54 : 68} />
                   </View>
                   <Text style={s.text}>{name}</Text>
                 </Pressable>

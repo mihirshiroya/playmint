@@ -21,9 +21,11 @@ const press = (text) => fireEvent.press(screen.getByText(text));
 const input = (n) => screen.getByLabelText("Seat " + n + " name");
 beforeEach(async () => {
   await render(<App />);
+  expect(screen.getByText("Welcome!")).toBeTruthy();
+  await press("Set up a table");
 });
 test("defaults to two local seats and reviews without start", async () => {
-  for (const name of ["Local", "2"])
+  for (const name of ["Local", "2 players"])
     expect(screen.getByRole("radio", { name, selected: true })).toBeTruthy();
   await press("Review table");
   expect(screen.getByText("Player 2")).toBeTruthy();
@@ -33,13 +35,13 @@ test("edit and review again", async () => {
   await fireEvent.changeText(input(1), "Ada");
   await press("Review table");
   expect(screen.getByText("Ada")).toBeTruthy();
-  await press("Edit");
+  await fireEvent.press(screen.getByLabelText("Edit"));
   await fireEvent.changeText(input(1), "Max");
   await press("Review table");
   expect(screen.getByText("Max")).toBeTruthy();
 });
 test("restores local count and names", async () => {
-  await press("4");
+  await press("4 players");
   await fireEvent.changeText(input(4), "Lee");
   await fireEvent.changeText(input(2), "Jo");
   await press("Solo");
@@ -51,19 +53,26 @@ test("restores local count and names", async () => {
   expect(input(4).props.value).toBe("Lee");
 });
 test("sound switch silences cues without blocking navigation", async () => {
-  mockPlay.mockClear();
-  await press("Solo");
-  expect(mockPlay).toHaveBeenCalledTimes(1);
+  await fireEvent.press(screen.getByLabelText("Open settings"));
   await press("Sound on");
+  mockPlay.mockClear();
+  await fireEvent.press(screen.getByLabelText("Back"));
   await press("Review table");
   expect(screen.getByText("Your table")).toBeTruthy();
-  expect(mockPlay).toHaveBeenCalledTimes(1);
-  await press("Sound off");
-  await press("Edit");
-  expect(mockPlay).toHaveBeenCalledTimes(2);
+  expect(mockPlay).not.toHaveBeenCalled();
+});
+test("player portrait follows the seat across review and play", async () => {
+  await fireEvent.press(screen.getByLabelText("Choose character for seat 1"));
+  await fireEvent.press(screen.getByLabelText("Ember"));
+  await press("Review table");
+  expect(screen.getByLabelText("Ember character")).toBeTruthy();
+  await press("Choose a game");
+  await press("Checkers");
+  expect(screen.getByLabelText("Ember character")).toBeTruthy();
 });
 test("play through victory and reset for rematch", async () => {
   await press("Review table");
+  await press("Choose a game");
   await press("Tic-Tac-Toe");
   for (const key of ["A1", "A2", "B1", "B2", "C1"])
     await fireEvent.press(screen.getByLabelText(key));
@@ -73,6 +82,7 @@ test("play through victory and reset for rematch", async () => {
 });
 test("fleet handoff hides boards", async () => {
   await press("Review table");
+  await press("Choose a game");
   await press("Battleship");
   await press("Reveal board");
   await fireEvent.press(screen.getAllByLabelText("A1")[0]);
@@ -91,14 +101,16 @@ test.each([
   "Snakes and Ladders",
 ])("open and leave %s", async (title) => {
   await press("Review table");
+  await press("Choose a game");
   await press(title);
   expect(screen.getByText(/Player 1 to play/)).toBeTruthy();
   await press("Menu");
   await press("Leave match");
-  expect(screen.getByText("Your table")).toBeTruthy();
+  expect(screen.getByText("Playroom")).toBeTruthy();
 });
 test("dice result stays visible on a race turn", async () => {
   await press("Review table");
+  await press("Choose a game");
   await press("Snakes and Ladders");
   await press("Roll dice");
   expect(screen.getByText(/Rolled [1-6]/)).toBeTruthy();
@@ -107,6 +119,7 @@ test("dice result stays visible on a race turn", async () => {
 test("AI answers the opening move", async () => {
   await press("1 vs AI");
   await press("Review table");
+  await press("Choose a game");
   await press("Tic-Tac-Toe");
   await fireEvent.press(screen.getByLabelText("A1"));
   expect(await screen.findByText("○", {}, { timeout: 3000 })).toBeTruthy();
@@ -138,6 +151,7 @@ test.each([
       ),
     );
   await press("Review table");
+  await press("Choose a game");
   await press(g.title);
   if (g.pair) {
     await fireEvent.press(cell(from(action)));
@@ -148,6 +162,7 @@ test.each([
 });
 test("Ludo allows selecting a playable pawn on the board", async () => {
   await press("Review table");
+  await press("Choose a game");
   await press("Ludo");
   const rng = jest.spyOn(Math, "random").mockReturnValue(0.99);
   try {
@@ -165,6 +180,7 @@ test("Ludo allows selecting a playable pawn on the board", async () => {
 });
 test("Reversi keeps its last capture when zoom and rules change", async () => {
   await press("Review table");
+  await press("Choose a game");
   await press("Reversi");
   await fireEvent.press(screen.getByLabelText(/^D3/));
   await press("Zoom in");
@@ -176,6 +192,7 @@ test("Reversi keeps its last capture when zoom and rules change", async () => {
 });
 test("memory reveals only the selected card", async () => {
   await press("Review table");
+  await press("Choose a game");
   await press("Memory Match");
   await fireEvent.press(screen.getByLabelText("Card 1, hidden"));
   expect(screen.getByText("Find the matching card")).toBeTruthy();
@@ -183,6 +200,7 @@ test("memory reveals only the selected card", async () => {
 });
 test("math answer advances the turn", async () => {
   await press("Review table");
+  await press("Choose a game");
   await press("Quick Math");
   await fireEvent.press(screen.getAllByLabelText(/^Answer /)[0]);
   expect(screen.getByText(/Player 2 to play/)).toBeTruthy();

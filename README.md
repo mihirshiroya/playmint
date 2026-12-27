@@ -1,6 +1,6 @@
 # Turntable
 
-An offline React Native board game collection for Android and iOS. Choose seats, tap **Review table**, then choose a game. Use **Menu** to pause, toggle sound or leave. Names, settings and matches stay in memory. Closing the app ends the match.
+An offline React Native board game collection for Android and iOS. Tap **Set up a table**, choose seats, then tap **Review table** and **Choose a game**. Tap any player portrait during setup to choose from 12 characters. Selecting an occupied portrait swaps the two seats’ characters. Use **Menu** to pause, toggle sound or leave. Names, settings and matches stay in memory. Closing the app ends the match.
 
 Local play shares one device. All twenty-two games support two people or one person against the computer. Solo lets you practise both sides except in Battleship. Three or four local players can choose Chinese Checkers, Firefly Garden, Harbor Guilds, Cloud Flocks, Memory Match, Quick Math, Dots and Boxes, Ludo or Snakes and Ladders. Tic-Tac-Toe searches the full game tree. Other computer players use lightweight move preferences or dice rolls.
 
@@ -52,7 +52,7 @@ Record OS, device, build ID and any failures for a small Android phone and an iP
 
 - Pair two native devices on Wi-Fi and repeat on a hotspot. Check discovery, room withdrawal, host-only start, turn order, synchronized dice and token landings, Battleship privacy and disconnect handling.
 
-- Cold launch offline on a bundled build. Review the default local pair in one tap.
+- Cold launch offline on a bundled build. Open player setup, change characters and review the default local pair.
 - Try empty, duplicate and long emoji names. Change 4 → Solo → AI → Local and check all names.
 - Check seat 4 with the keyboard open and large text. Test Edit and Android back.
 - Check VoiceOver and TalkBack focus, seat numbers, selected modes and sound switch.
@@ -60,3 +60,9 @@ Record OS, device, build ID and any failures for a small Android phone and an iP
 - Record how many of ten first-time users finish unaided in 30 seconds. Target at least nine.
 
 - Try the large Go board in zoom mode, pass a Battleship match between two people, and check roll, capture and win cues. Confirm pause on background and rematch after a result.
+
+## Opening screens
+
+[Welcome, players, character selection, review and Playroom](docs/opening-flow.png) rendered with React Native Web at 390 × 844 using web substitutes for platform services. Character choices and recent local results last for the current app session. Wi-Fi seats use their default portraits.
+
+The eight animal portraits in `assets/characters` are from [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) under the included MIT license.

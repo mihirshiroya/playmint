@@ -25,10 +25,12 @@ export function useMotion() {
 export function Transition({
   enabled,
   reverse,
+  gap = 14,
   children,
 }: {
   enabled: boolean;
   reverse?: boolean;
+  gap?: number;
   children: ReactNode;
 }) {
   const [progress] = useState(() => new Animated.Value(enabled ? 0 : 1));
@@ -49,7 +51,7 @@ export function Transition({
   return (
     <Animated.View
       style={{
-        gap: 14,
+        gap,
         opacity: progress,
         transform: [
           {
