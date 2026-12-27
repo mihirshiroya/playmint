@@ -1,3 +1,4 @@
+import { Avatar } from "./Characters";
 import { Brain } from "./Brain";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFonts } from "expo-font";
@@ -444,26 +445,7 @@ export function Match({
                 gap: 7,
               }}
             >
-              <View
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 19,
-                  backgroundColor: shade,
-                  overflow: "hidden",
-                }}
-              >
-                <Image
-                  source={require("../../assets/mascots.png")}
-                  style={{
-                    position: "absolute",
-                    width: 91,
-                    height: 91,
-                    left: i % 2 ? -49 : -3,
-                    top: i === 0 ? -47 : i === 3 ? -56 : -2,
-                  }}
-                />
-              </View>
+              <Avatar id={draft.characters?.[i] ?? i} size={34} />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontWeight: "800", color: ink, fontSize: 14 }}>
                   {player}

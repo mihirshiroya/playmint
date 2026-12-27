@@ -8,6 +8,7 @@ export type Seat = {
 };
 export type Draft = {
   mode: Mode;
+  characters?: readonly number[];
   names: readonly [string, string, string, string];
 };
 export const initial: Draft = { mode: "local2", names: ["", "", "", ""] };

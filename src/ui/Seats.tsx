@@ -1,5 +1,7 @@
+import { useState } from "react";
+import { Avatar, Characters } from "./Characters";
 import { Text, View, TextInput, Pressable } from "react-native";
-import { colors, ink, s, muted } from "./theme";
+import { ink, s, muted } from "./theme";
 import { buildRoster, limit, type Draft } from "../core/roster";
 export function Choice({
   label,
@@ -33,17 +35,58 @@ export function Seats({
   draft: Draft;
   onChange?: (draft: Draft) => void;
 }) {
+  const [seat, edit] = useState<number | null>(null);
   return (
     <>
+      {seat !== null && onChange && (
+        <Characters
+          draft={draft}
+          seat={seat}
+          close={() => edit(null)}
+          change={onChange}
+        />
+      )}
       {buildRoster(draft).map(({ number, name, control }) => (
-        <View key={number} style={s.seat}>
-          <View style={[s.chip, { backgroundColor: colors[number - 1] }]}>
-            <Text style={s.text}>{number}</Text>
-          </View>
+        <View
+          key={number}
+          style={[
+            s.seat,
+            {
+              padding: 6,
+              paddingRight: 16,
+              borderRadius: 40,
+              borderWidth: 0,
+              gap: 10,
+            },
+          ]}
+        >
+          <Pressable
+            accessibilityLabel={"Choose character for seat " + number}
+            accessibilityRole="button"
+            disabled={!onChange}
+            onPress={() => edit(number - 1)}
+          >
+            <Avatar id={draft.characters?.[number - 1] ?? number - 1} />
+            {onChange && (
+              <Text
+                style={{
+                  position: "absolute",
+                  right: -2,
+                  bottom: 0,
+                  color: "white",
+                  backgroundColor: "black",
+                  borderRadius: 9,
+                  width: 17,
+                  height: 17,
+                  textAlign: "center",
+                  fontSize: 13,
+                }}
+              >
+                +
+              </Text>
+            )}
+          </Pressable>
           <View style={{ flex: 1 }}>
-            <Text style={s.label}>
-              SEAT {number} · {control.toUpperCase()}
-            </Text>
             {onChange && control === "human" ? (
               <TextInput
                 style={s.input}
@@ -63,6 +106,7 @@ export function Seats({
               <Text style={s.text}>{name}</Text>
             )}
           </View>
+          <Text style={{ fontSize: 13 }}>Seat {number}</Text>
         </View>
       ))}
     </>
