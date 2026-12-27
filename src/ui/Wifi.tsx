@@ -1,46 +1,134 @@
-import { useRef, useEffect, useState } from "react";
-import { Text, TextInput, ScrollView, BackHandler } from "react-native";
+import { useEffect, useState, useRef } from "react";
+import {
+  View,
+  Text,
+  ScrollView,
+  BackHandler,
+  NativeModules,
+  Image,
+} from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { useFonts } from "expo-font";
+import { games, type Id } from "../games";
 import { Button, Library, Match } from "./Match";
 import { initial } from "../core/roster";
-import { localAddress, type Link } from "../network/session";
+import { localAddress, port, type Link } from "../network/session";
 import { connect } from "../network/connect";
 import { s } from "./theme";
 import type { useEffects } from "./effects";
+const type = "turntable";
+type Table = Parameters<typeof connect>[0];
+function Nearby({ join }: { join: (table: Table) => void }) {
+  const { useZeroconf } =
+    require("react-native-zeroconf") as typeof import("react-native-zeroconf");
+  const { services, error, restart } = useZeroconf({ type });
+  const tables = services.flatMap((service) => {
+    const ip = service.addresses.find(localAddress),
+      id = service.txt?.game;
+    return ip &&
+      service.port === port &&
+      Object.hasOwn(games, id) &&
+      /^Mint [A-Z]{5}$/.test(service.name)
+      ? [{ ip, id: id as Id, name: service.name }]
+      : [];
+  });
+  return (
+    <>
+      <Text style={s.label}>NEARBY ROOMS · {tables.length}</Text>
+      {tables.map((table) => (
+        <View key={table.name} style={s.seat}>
+          <View style={{ flex: 2 }}>
+            <Text style={s.text}>{games[table.id].title}</Text>
+            <Text>{table.name} · 1/2</Text>
+          </View>
+          <Button primary label="Join" press={() => join(table)} />
+        </View>
+      ))}
+      {!tables.length && (
+        <Text style={s.text}>
+          {error
+            ? "Discovery unavailable. Allow local network access."
+            : "Looking for open rooms…"}
+        </Text>
+      )}
+      <Button label="Refresh" press={restart} />
+    </>
+  );
+}
 export function Wifi({
   exit,
   motion,
   ...effects
 }: ReturnType<typeof useEffects> & { exit: () => void; motion: boolean }) {
-  const [status, say] = useState(""),
-    [ip, address] = useState(""),
-    [pin, code] = useState(""),
-    [link, update] = useState<Link | null>(null);
-  const cleanup = useRef<() => void>(() => {});
-  const [hosting, host] = useState(false);
-  useEffect(() => () => cleanup.current(), []);
+  const [poster] = useFonts({
+    Anton: require("@expo-google-fonts/anton/400Regular/Anton_400Regular.ttf"),
+  });
+  const [table, setTable] = useState<Table>(),
+    [status, say] = useState(""),
+    [link, update] = useState<Link | null>(null),
+    [hosting, host] = useState(false);
+  const start = useRef<(() => void) | undefined>(undefined);
   function reset() {
-    cleanup.current();
+    setTable(undefined);
     say("");
     host(false);
     update(null);
+    start.current = undefined;
+  }
+  function back() {
+    if (table || hosting) reset();
+    else exit();
   }
   useEffect(() => {
     if (link) return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (status || hosting) reset();
-      else exit();
+      back();
       return true;
     });
     return () => sub.remove();
   });
-  function begin(config: Parameters<typeof connect>[0]) {
-    say("Connecting…");
+  useEffect(() => {
+    if (!table) return;
     try {
-      cleanup.current = connect(config, say, update);
+      return connect(
+        table,
+        (phase, run) => {
+          start.current = run;
+          say(phase);
+        },
+        update,
+      );
     } catch {
-      say("Wi-Fi requires a native build with local network access.");
+      say("Connection unavailable. Check local network access.");
     }
-  }
+  }, [table]);
+  useEffect(() => {
+    if (!table || status !== "listening") return;
+    const Z = require("react-native-zeroconf")
+      .default as typeof import("react-native-zeroconf").default;
+    const z = new Z();
+    let active = true;
+    z.on("error", () => {
+      if (active) say("Unable to advertise this room.");
+    });
+    const published = z.publishService({
+      type,
+      protocol: "tcp",
+      port,
+      name: table.name,
+      txt: { game: table.id },
+    });
+    published.catch(() => {
+      if (active) say("Allow local network access to host.");
+    });
+    return () => {
+      active = false;
+      published
+        .then((service) => z.unpublishService(service.name))
+        .catch(() => {})
+        .finally(() => z.removeDeviceListeners());
+    };
+  }, [table, status]);
   if (link)
     return (
       <Match
@@ -53,63 +141,106 @@ export function Wifi({
       />
     );
   return (
-    <ScrollView
-      contentContainerStyle={s.body}
-      keyboardShouldPersistTaps="handled"
+    <LinearGradient
+      colors={[table ? "#cbff4c" : "#62aaff", "#fff"]}
+      style={{ flex: 1 }}
     >
-      <Text style={s.title}>Wi-Fi table</Text>
-      <Button
-        label={status || hosting ? "Cancel" : "Back"}
-        press={status || hosting ? reset : exit}
-      />
-      {status ? (
-        <Text selectable style={s.text}>
-          {status}
+      <ScrollView contentContainerStyle={s.body}>
+        <View style={s.row}>
+          <Button label={table || hosting ? "Cancel" : "Back"} press={back} />
+          <Text style={[s.text, { flex: 2, textAlign: "center" }]}>
+            Wi-Fi · Two phones
+          </Text>
+        </View>
+        <Text
+          adjustsFontSizeToFit
+          numberOfLines={1}
+          style={{
+            fontFamily: poster ? "Anton" : undefined,
+            fontSize: 58,
+            textAlign: "center",
+            color: "black",
+          }}
+        >
+          {table
+            ? games[table.id].title.toUpperCase()
+            : hosting
+              ? "PICK A GAME"
+              : "PLAY NEARBY"}
         </Text>
-      ) : hosting ? (
-        <Library draft={initial} pick={(id) => begin({ id })} />
-      ) : (
-        <>
-          <Text style={s.text}>
-            Connect both phones to the same trusted Wi-Fi or personal hotspot.
-            The host plays first. Keep both apps open.
-          </Text>
-          <Text>
-            Local play uses an unencrypted connection. Closing either connection
-            ends the match.
-          </Text>
-          <Button primary label="Host a game" press={() => host(true)} />
-          <Text style={s.label}>JOIN AS PLAYER 2</Text>
-          <TextInput
-            style={s.seat}
-            placeholder="Host IPv4 address"
-            placeholderTextColor="#53625D"
-            accessibilityLabel="Host IPv4 address"
-            keyboardType="decimal-pad"
-            autoCapitalize="none"
-            value={ip}
-            onChangeText={address}
+        {!hosting && (
+          <View
+            style={{
+              width: 174,
+              height: 152,
+              alignSelf: "center",
+              overflow: "hidden",
+              marginTop: -24,
+            }}
+          >
+            <Image
+              source={require("../../assets/mascots.png")}
+              style={{ width: 348, height: 348, left: -174, top: -196 }}
+            />
+          </View>
+        )}
+        {table ? (
+          <>
+            <View style={s.seat}>
+              <View style={{ flex: 1 }}>
+                <Text style={s.label}>
+                  {table.name} · {table.ip ? "GUEST" : "HOST"}
+                </Text>
+                <Text style={s.text}>
+                  {status === "listening"
+                    ? "Waiting for a player · 1/2"
+                    : status === "ready"
+                      ? "Player 2 joined · 2/2"
+                      : status === "waiting"
+                        ? "Waiting for host to start · 2/2"
+                        : status || "Connecting…"}
+                </Text>
+              </View>
+            </View>
+            {status === "ready" && (
+              <Button
+                primary
+                label="Start match"
+                press={() => {
+                  effects.cue("review");
+                  start.current?.();
+                }}
+              />
+            )}
+          </>
+        ) : hosting ? (
+          <Library
+            draft={initial}
+            pick={(id) => {
+              host(false);
+              setTable({
+                id,
+                name:
+                  "Mint " +
+                  Array.from({ length: 5 }, () =>
+                    String.fromCharCode(65 + Math.floor(Math.random() * 26)),
+                  ).join(""),
+              });
+            }}
           />
-          <TextInput
-            style={s.seat}
-            placeholder="Six-digit code"
-            placeholderTextColor="#53625D"
-            accessibilityLabel="Six-digit code"
-            keyboardType="number-pad"
-            maxLength={6}
-            value={pin}
-            onChangeText={code}
-          />
-          <Button
-            label="Join game"
-            press={() =>
-              localAddress(ip.trim()) && /^\d{6}$/.test(pin)
-                ? begin({ ip: ip.trim(), code: pin })
-                : say("Enter a private IPv4 address and six-digit code.")
-            }
-          />
-        </>
-      )}
-    </ScrollView>
+        ) : NativeModules.RNZeroconf ? (
+          <>
+            <Button primary label="Create room" press={() => host(true)} />
+            <Nearby join={setTable} />
+            <Text>
+              Use the same trusted Wi-Fi or hotspot. Rooms are open to nearby
+              players on this network.
+            </Text>
+          </>
+        ) : (
+          <Text>Install a new native build to discover rooms.</Text>
+        )}
+      </ScrollView>
+    </LinearGradient>
   );
 }

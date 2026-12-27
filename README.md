@@ -34,11 +34,11 @@ Local play shares one device. All twenty-two games support two people or one per
 All twenty-two games support two seats over a shared private network. Install a native build on both phones using the development instructions below. Expo Go lacks the TCP module. The HTML gallery includes local two-player games for Memory Match and Dots and Boxes. Wi-Fi play requires a native build.
 
 1. Join the same trusted Wi-Fi network or turn on a personal hotspot on one phone and connect the other phone to it. Allow local network access when prompted.
-2. Open **Wi-Fi · Two phones** on both devices. On the first phone, choose **Host a game** and select a game. If using a phone hotspot, host on the phone providing it.
-3. On the second phone, enter the host's local IPv4 address and six-digit code, then tap **Join game**. For a phone hotspot, use the router or gateway address in the second phone's Wi-Fi details.
-4. Keep both apps open. The host controls seat one and validates moves and rolls. The guest controls seat two. If disconnected, start a new table.
+2. Open **Wi-Fi · Two phones** on both devices. Tap **Create room** on the host and choose a game.
+3. Find the matching room name on the second phone and tap **Join**. The host taps **Start match** once the second seat is filled.
+4. Keep both apps open. The host controls seat one and validates moves and rolls. If disconnected, create a new room.
 
-The pairing code limits entry. Traffic over TCP port 43521 is unencrypted. Avoid public networks and port forwarding. If the connection times out, check permissions and try a private network that allows communication between devices. Some hotspots isolate clients.
+Rooms are open to other devices on the network. Discovery uses Bonjour / Android NSD over multicast DNS. Use a trusted private IPv4 network that allows multicast and direct connections. Traffic over TCP port 43521 is unencrypted. Avoid public networks and port forwarding. If the connection times out, check permissions and try a private network that allows communication between devices. Some hotspots isolate clients.
 
 ## Development
 
@@ -50,7 +50,7 @@ Run `npm run typecheck`, `npm test`, `npm run test:ui` and `npx expo export -p a
 
 Record OS, device, build ID and any failures for a small Android phone and an iPhone with insets. No physical device results have been collected. Socket tests use a local loopback connection with Node standing in for the native transport.
 
-- Pair two native devices on Wi-Fi and repeat on a hotspot. Check invalid codes, turn order, synchronized dice and token landings, Battleship privacy and disconnect handling.
+- Pair two native devices on Wi-Fi and repeat on a hotspot. Check discovery, room withdrawal, host-only start, turn order, synchronized dice and token landings, Battleship privacy and disconnect handling.
 
 - Cold launch offline on a bundled build. Review the default local pair in one tap.
 - Try empty, duplicate and long emoji names. Change 4 → Solo → AI → Local and check all names.

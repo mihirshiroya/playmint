@@ -18,12 +18,14 @@
     ],
     "ios": {
       "infoPlist": {
+        "NSBonjourServices": ["_turntable._tcp"],
         "NSLocalNetworkUsageDescription": "Connect to another phone for a two-player Turntable game."
       }
     },
     "android": {
       "permissions": [
         "android.permission.INTERNET",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
         "android.permission.ACCESS_NETWORK_STATE",
         "android.permission.ACCESS_WIFI_STATE"
       ]

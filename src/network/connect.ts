@@ -1,6 +1,5 @@
 import type TCP from "react-native-tcp-socket";
-import { getRandomBytes } from "expo-crypto";
-import { getIpAddressAsync } from "expo-network";
+
 import {
   room,
   reader,
@@ -14,18 +13,17 @@ import {
 import type { Id } from "../games";
 type Socket = InstanceType<typeof TCP.Socket>;
 export function connect(
-  config: { id: Id } | { ip: string; code: string },
-  status: (text: string) => void,
+  config: { id: Id; name: string; ip?: string },
+  status: (text: string, start?: () => void) => void,
   update: (link: Link | null) => void,
 ) {
   const tcp = require("react-native-tcp-socket") as typeof TCP;
-  const host = "id" in config ? room(config.id) : null;
-  const pin = Array.from(getRandomBytes(6), (x) => x % 10).join("");
+  const host = !config.ip ? room(config.id) : null;
+
   let stopped = false,
     peer: Socket | undefined,
     server: InstanceType<typeof TCP.Server> | undefined,
-    frame: Frame | undefined,
-    attempts = 0;
+    frame: Frame | undefined;
   const sockets = new Set<Socket>();
   function cleanup() {
     stopped = true;
@@ -73,7 +71,7 @@ export function connect(
       clearTimeout(timer);
       sockets.delete(socket);
       if (socket === peer || !host)
-        fail("Connection closed. Check the address and code, then reconnect.");
+        fail("Room closed. Return to nearby rooms.");
     });
     socket.on("error", () => {
       socket.destroy();
@@ -83,21 +81,30 @@ export function connect(
     const read = reader((msg) => {
       if (stopped || (peer && socket !== peer)) return;
       if (!peer) {
-        if (host && msg.pin !== pin) {
+        if (
+          msg.room !== config.name ||
+          msg.id !== config.id ||
+          msg.phase !== (host ? "join" : "ready")
+        ) {
           socket.destroy();
-          if (++attempts >= 5)
-            fail("Too many incorrect codes. Host a new table.");
           return;
         }
         clearTimeout(timer);
         peer = socket;
         socket.setKeepAlive(true, 5000);
         if (host) {
-          write(socket, host.join());
-          display(host.initial());
-        } else display(enter(msg));
-      } else if (host) apply(2, msg.revision, msg.action);
-      else if (frame) display(replay(frame, msg));
+          write(socket, { room: config.name, id: config.id, phase: "ready" });
+          status("ready", () => {
+            if (stopped || frame || peer !== socket) return;
+            write(socket, host.join());
+            display(host.initial());
+          });
+        } else status("waiting");
+      } else if (host) {
+        if (frame) apply(2, msg.revision, msg.action);
+      } else if (frame) display(replay(frame, msg));
+      else if (msg.id === config.id) display(enter(msg));
+      else socket.destroy();
     });
     socket.on("data", (data) => {
       try {
@@ -107,7 +114,7 @@ export function connect(
       }
     });
   }
-  if ("id" in config) {
+  if (!config.ip) {
     server = tcp.createServer(wire);
     server.on("error", () =>
       fail("Unable to host. Check local network permissions and try again."),
@@ -117,23 +124,12 @@ export function connect(
         server?.close();
         return;
       }
-      getIpAddressAsync()
-        .catch(() => "")
-        .then((ip) => {
-          if (!stopped)
-            status(
-              "Code  " +
-                pin +
-                "\nWi-Fi  " +
-                (ip && ip !== "0.0.0.0" ? ip : "See network settings") +
-                "\nOn a hotspot, use the router or gateway IP shown on the joining phone.",
-            );
-        });
+      status("listening");
     });
   } else {
     const client = tcp.createConnection(
       { host: config.ip, port, connectTimeout: 10000 },
-      () => write(client, { pin: config.code }),
+      () => write(client, { room: config.name, id: config.id, phase: "join" }),
     );
     wire(client);
   }

@@ -5,16 +5,21 @@ jest.mock("expo-network", () => ({
 }));
 jest.mock("expo-crypto", () => ({ getRandomBytes: () => [1, 2, 3, 4, 5, 6] }));
 test("two connections pair and acknowledge host and guest actions", async () => {
-  let stopHost, stopGuest;
+  let stopHost, stopGuest, start;
+  const config = { id: "tic", name: "Mint" };
   try {
     await new Promise((ok, fail) => {
       stopHost = connect(
-        { id: "tic" },
-        (status) => {
-          if (!status.includes("123456")) return fail(Error(status));
+        config,
+        (status, run) => {
+          if (status === "ready") {
+            start = run;
+            return;
+          }
+          if (status !== "listening") return fail(Error(status));
           stopGuest = connect(
-            { ip: "127.0.0.1", code: "123456" },
-            (m) => fail(Error(m)),
+            { ...config, ip: "127.0.0.1" },
+            (m) => (m === "waiting" ? start() : fail(Error(m))),
             (f) => {
               if (f?.revision === 1) f.send(0);
               if (f?.revision === 2) {
