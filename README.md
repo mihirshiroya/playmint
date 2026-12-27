@@ -40,6 +40,10 @@ All twenty-two games support two seats over a shared private network. Install a 
 
 Rooms are open to other devices on the network. Discovery uses Bonjour / Android NSD over multicast DNS. Use a trusted private IPv4 network that allows multicast and direct connections. Traffic over TCP port 43521 is unencrypted. Avoid public networks and port forwarding. If the connection times out, check permissions and try a private network that allows communication between devices. Some hotspots isolate clients.
 
+## Android previews
+
+Each push to main starts [Android preview](https://github.com/mihirshiroya/playmint/actions/workflows/android-preview.yml). Choose the latest successful run for your commit. Download the Turntable-Android artifact, extract the ZIP and install the APK. Open **Turntable Preview**. The yellow Welcome screen shows the version and first seven characters of the source commit. The Android-screens artifact contains screenshots taken from the same APK in an emulator. Native checks alone do not publish an APK. An existing installation does not update when main changes.
+
 ## Development
 
 Use Node 24 and npm. Run `npm ci` and `npm start` with an Expo SDK 58 compatible client. For a local native build use `npx expo run:android` with Android Studio or `npx expo run:ios` on macOS with Xcode.

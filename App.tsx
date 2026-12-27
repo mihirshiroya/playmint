@@ -1,4 +1,5 @@
 import * as Splash from "expo-splash-screen";
+import Constants from "expo-constants";
 import config from "./app.json";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFonts } from "expo-font";
@@ -143,6 +144,11 @@ function Dock({ page, go }: { page: Page; go: (p: Page) => void }) {
   );
 }
 export default function App() {
+  const revision = process.env.EXPO_PUBLIC_REVISION?.slice(0, 7);
+  const version = revision
+    ? config.expo.version + "-" + revision
+    : (Constants.expoConfig?.version ?? config.expo.version);
+  const preview = process.env.EXPO_PUBLIC_PREVIEW;
   const [poster, fontError] = useFonts({
     Anton: require("@expo-google-fonts/anton/400Regular/Anton_400Regular.ttf"),
   });
@@ -294,11 +300,24 @@ export default function App() {
                         <Undo2 color={ink} size={20} />
                       </Pressable>
                     )}
-                    <Text
-                      style={[s.text, { fontSize: 22, letterSpacing: -0.8 }]}
-                    >
-                      {title}
-                    </Text>
+                    <View style={{ alignItems: "center", flex: 1 }}>
+                      <Text
+                        style={[s.text, { fontSize: 22, letterSpacing: -0.8 }]}
+                      >
+                        {title}
+                      </Text>
+                      {preview && page === "home" && (
+                        <Text
+                          style={{
+                            fontSize: 11,
+                            fontWeight: "700",
+                            color: ink,
+                          }}
+                        >
+                          Preview {version}
+                        </Text>
+                      )}
+                    </View>
                     {page === "review" ? (
                       <Pressable
                         accessibilityRole="button"
@@ -490,8 +509,8 @@ export default function App() {
                       <>
                         <Hero art={3} size={size} />
                         <Text style={[s.label, { textAlign: "center" }]}>
-                          Turntable {config.expo.version} · Build{" "}
-                          {config.expo.android.versionCode}
+                          Turntable {version} · Build{" "}
+                          {Constants.expoConfig?.android?.versionCode}
                         </Text>
                         <Button
                           label={sound ? "Sound on" : "Sound off"}
