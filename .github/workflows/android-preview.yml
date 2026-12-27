@@ -1,0 +1,46 @@
+name: Android preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/android-preview.yml"
+      - "app.json"
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      NODE_ENV: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci --include=dev
+      - run: npx expo prebuild --platform android --no-install
+      - name: Build standalone preview using the template debug key
+        working-directory: android
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a -Pandroid.enableMinifyInReleaseBuilds=false --max-workers=2
+      - name: Check embedded app and launch artwork
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          unzip -p "$apk" assets/index.android.bundle > "$RUNNER_TEMP/app.bundle"
+          for text in 'Welcome!' 'Game on!' 'All set!' 'Playroom' 'Choose a game'; do
+            grep -aFq "$text" "$RUNNER_TEMP/app.bundle"
+          done
+          unzip -Z1 "$apk" | grep 'splashscreen_logo'
+          cp "$apk" "Turntable-$(node -p 'require("./app.json").expo.version')-${GITHUB_SHA:0:7}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Turntable-Android-${{ github.sha }}
+          path: Turntable-*.apk
+          if-no-files-found: error
+          retention-days: 14

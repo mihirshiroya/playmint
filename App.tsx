@@ -1,3 +1,5 @@
+import * as Splash from "expo-splash-screen";
+import config from "./app.json";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFonts } from "expo-font";
 import { useEffect, useState } from "react";
@@ -36,6 +38,7 @@ import { Seats, Choice } from "./src/ui/Seats";
 import { Wifi } from "./src/ui/Wifi";
 import { s, ink } from "./src/ui/theme";
 
+Splash.preventAutoHideAsync().catch(() => {});
 const pages = {
   home: ["Turntable", "Welcome!", "#FFF84E"],
   players: ["Players", "Game on!", "#CBFF4C"],
@@ -140,9 +143,17 @@ function Dock({ page, go }: { page: Page; go: (p: Page) => void }) {
   );
 }
 export default function App() {
-  const [poster] = useFonts({
+  const [poster, fontError] = useFonts({
     Anton: require("@expo-google-fonts/anton/400Regular/Anton_400Regular.ttf"),
   });
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (ready && (poster || fontError)) Splash.hideAsync().catch(() => {});
+  }, [ready, poster, fontError]);
+  useEffect(() => {
+    const fallback = setTimeout(() => Splash.hideAsync().catch(() => {}), 4000);
+    return () => clearTimeout(fallback);
+  }, []);
   const [trail, setTrail] = useState<Page[]>(["home"]);
   const page = trail[trail.length - 1];
   const [title, heading, tint] = pages[page];
@@ -346,7 +357,17 @@ export default function App() {
                     </Text>
                     {page === "home" && (
                       <>
-                        <Hero size={size} art={0} />
+                        <Image
+                          source={require("./assets/welcome.png")}
+                          onLoadEnd={() => setReady(true)}
+                          resizeMode="contain"
+                          style={{
+                            alignSelf: "center",
+                            width: size,
+                            height: size,
+                            marginTop: -19,
+                          }}
+                        />
                         <Text style={subtitle}>Ready to play?</Text>
                         {action("Set up a table", () => go("players"))}
                         <View
@@ -468,6 +489,10 @@ export default function App() {
                     {page === "settings" && (
                       <>
                         <Hero art={3} size={size} />
+                        <Text style={[s.label, { textAlign: "center" }]}>
+                          Turntable {config.expo.version} · Build{" "}
+                          {config.expo.android.versionCode}
+                        </Text>
                         <Button
                           label={sound ? "Sound on" : "Sound off"}
                           press={() => setSound(!sound)}
