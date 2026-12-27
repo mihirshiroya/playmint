@@ -42,15 +42,19 @@ function casual(g, s, r) {
   return pick;
 }
 const level = process.argv[2] ?? "Moderate";
+const firstSeed = Number(process.env.FIRST_SEED ?? 607);
 const rounds = Number(process.argv[3] ?? 40);
 for (const [id, g] of Object.entries(games)) {
   if (process.argv[4] && !process.argv.slice(4).includes(id)) continue;
   const totals = [0, 0, 0, 0];
   let actions = 0;
-  const pairs = Math.min(rounds, id === "go" ? 4 : rounds);
+  const pairs = Math.min(
+    rounds,
+    id === "go" ? Number(process.env.GO_PAIRS ?? 4) : rounds,
+  );
   for (let n = 0; n < pairs; n++)
     for (const bot of [1, 2]) {
-      const seed = 607 + Math.imul(n, 73513),
+      const seed = firstSeed + Math.imul(n, 73513),
         dice = random(seed),
         player = random(seed + 371),
         computer = random(seed + 822);

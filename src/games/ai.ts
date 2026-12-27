@@ -57,17 +57,20 @@ function raceScore(s: State, i: number) {
 function variation(g: Game, easy: boolean) {
   if (easy) return g === gomoku ? 0.58 : 0.43;
   if (g === gomoku) return 0.28;
-  if (g === chinese) return 0.18;
-  if (g === dots) return 0.18;
-  if (g === hex) return 0.21;
+  if (g === hex || g === four) return 0.23;
   if (
-    g === sea ||
-    g === havannah ||
-    g === originals.drift ||
-    g === originals.orbit
+    [
+      chinese,
+      dots,
+      ultimate,
+      sea,
+      havannah,
+      originals.drift,
+      originals.orbit,
+      go,
+    ].includes(g)
   )
     return 0.18;
-  if (g === go) return 0.16;
   return 0.12;
 }
 
@@ -109,7 +112,7 @@ export function choose(
       return pick(legal);
   }
   const lines = g === tic || g === gomoku || g === four;
-  const plan = expert || rng() < (easy ? 0.04 : 0.19);
+  const plan = expert || rng() < (easy ? 0.04 : g === checkers ? 0.1 : 0.19);
   const explore = !expert && g !== memory && rng() < variation(g, easy);
   const ranked = legal
     .map((i) => {
@@ -125,7 +128,7 @@ export function choose(
           if (lineThreat(g, next, i - 7) === 2) value = -1e6;
         }
       } else if (g === checkers && plan) value = checkerScore(s, i);
-      else if (g === ludo) value = raceScore(s, i);
+      else if (g === ludo && plan) value = raceScore(s, i);
       else if (g === reversi && plan) {
         const corner = (i % 8 < 2 ? 0 : 7) + (i < 16 ? 0 : 56);
         if (
@@ -141,7 +144,7 @@ export function choose(
       } else if (g === ultimate) {
         if (value === 100 && move(g, s, i).winner === s.turn) value = 1e8;
         else if (plan && s.extra[inner(i)]) value -= 2;
-      } else if (g === hex && value < 100) {
+      } else if (g === hex && plan && value < 100) {
         const axis = s.turn === 1 ? 1 : 0;
         const pos = hex.map.coords(i)[axis];
         const forward = hex.map.near[i].filter(
@@ -162,7 +165,7 @@ export function choose(
   if (
     !explore ||
     best.value >= 1e8 ||
-    (g === go && best.value >= 100) ||
+    (g === go && best.value >= 300) ||
     (g === dots && best.value >= 20) ||
     ((g === hex || g === havannah) && best.value >= 200)
   )
