@@ -1,5 +1,6 @@
 import { Pointers, raceCell } from "./Pointers";
 import {
+  Animated,
   Pressable,
   ScrollView,
   Text,
@@ -8,7 +9,7 @@ import {
 } from "react-native";
 import { range, type State } from "../games/base";
 import { games, type Id } from "../games";
-import { block } from "../games/lines";
+import { block, winningLine } from "../games/lines";
 import { owner } from "../games/strategy";
 import { portals } from "../games/table";
 import { Feedback, Marble, Surface } from "./Surface";
@@ -38,6 +39,7 @@ export function Board({
   defense,
 }: Props) {
   const { w, h } = games[id];
+  const line = winningLine(games[id], t);
   const { rim, bed } = palettes[id];
   const available = Math.min(useWindowDimensions().width - 58, 560);
   const u = zoom ? Math.max(48, available / w) : available / w;
@@ -357,6 +359,7 @@ export function Board({
               {range(w).map((x) => cell(y * w + x))}
             </View>
           ))}
+          {line && <Strike ends={line} u={u} w={w} motion={motion} />}
           {(id === "snakes" || id === "ludo") && (
             <Pointers
               t={t}
@@ -369,5 +372,62 @@ export function Board({
         </View>
       </View>
     </ScrollView>
+  );
+}
+
+function Strike({
+  ends: [a, b],
+  u,
+  w,
+  motion,
+}: {
+  ends: number[];
+  u: number;
+  w: number;
+  motion: boolean;
+}) {
+  const progress = useRef(new Animated.Value(motion ? 0 : 1)).current;
+  useEffect(() => {
+    if (!motion) {
+      progress.setValue(1);
+      return;
+    }
+    const anim = Animated.timing(progress, {
+      toValue: 1,
+      duration: 360,
+      delay: 230,
+      useNativeDriver: true,
+    });
+    anim.start();
+    return () => anim.stop();
+  }, [motion, progress]);
+  const dx = (b % w) - (a % w),
+    dy = Math.floor(b / w) - Math.floor(a / w);
+  const length = (Math.hypot(dx, dy) + 0.56) * u,
+    height = Math.min(10, Math.max(4, u * 0.15));
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: "absolute",
+        left: ((a % w) + 0.5 + dx / 2) * u - length / 2,
+        top: (Math.floor(a / w) + 0.5 + dy / 2) * u - height / 2,
+        width: length,
+        height,
+        transform: [{ rotate: Math.atan2(dy, dx) + "rad" }],
+      }}
+    >
+      <Animated.View
+        style={{
+          flex: 1,
+          backgroundColor: "#FFED63",
+          borderWidth: 1,
+          borderColor: "#352141",
+          borderRadius: 10,
+          boxShadow: "0 0 5px #FFE66A",
+          transform: [{ scaleX: progress }],
+        }}
+      />
+    </View>
   );
 }

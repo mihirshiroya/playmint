@@ -111,3 +111,26 @@ export function lineThreat(g: Game, s: State, i: number) {
   const len = (p: number) => Math.max(...shape(s.b, i, p, g.w, g.h));
   return len(s.turn) >= k ? 2 : len(3 - s.turn) >= k ? 1 : 0;
 }
+
+export function winningLine(g: Game, s: State) {
+  if (s.winner <= 0 || (g !== tic && g !== four && g !== gomoku)) return;
+  const k = g === tic ? 3 : g === four ? 4 : 5;
+  for (const [x, y] of [
+    [1, 0],
+    [0, 1],
+    [1, 1],
+    [1, -1],
+  ]) {
+    let count = 1;
+    const ends = [-1, 1].map((d) => {
+      let end = s.last;
+      while (true) {
+        const next = step(end, g.w, g.h, d * x, d * y);
+        if (s.b[next] !== s.winner) return end;
+        end = next;
+        count++;
+      }
+    });
+    if (count >= k) return ends;
+  }
+}

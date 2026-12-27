@@ -483,7 +483,9 @@ export function Match({
                   <Marble color={shade} size={11} />
                   <Text style={{ fontSize: 12, color: ink }}>
                     {active
-                      ? "▶ Turn"
+                      ? t.winner
+                        ? "★ Winner"
+                        : "▶ Turn"
                       : mono
                         ? i
                           ? "White"
@@ -491,6 +493,19 @@ export function Match({
                         : "Seat " + (i + 1)}
                   </Text>
                 </View>
+                {(id === "dots" || id === "reversi") && (
+                  <Text style={{ fontWeight: "800", fontSize: 12 }}>
+                    {
+                      t.b.filter(
+                        (v, j) =>
+                          v === i + 1 &&
+                          (id === "reversi" ||
+                            ((j % 9) % 2 && Math.floor(j / 9) % 2)),
+                      ).length
+                    }{" "}
+                    {id === "dots" ? "boxes" : "discs"}
+                  </Text>
+                )}
                 {(t.quiz || t.deck) && (
                   <Text style={{ fontSize: 12, fontWeight: "800" }}>
                     {t.extra[i]} {t.quiz ? "pts" : "pairs"}

@@ -216,3 +216,24 @@ test("computer level defaults to Moderate and follows the match", async () => {
   await press("Tic-Tac-Toe");
   expect(screen.getByText("Beginner AI")).toBeTruthy();
 });
+test("a miss conceals both faces, then a pair credits the next player", async () => {
+  await press("Review table");
+  await press("Choose a game");
+  const rng = jest.spyOn(Math, "random").mockReturnValue(0.999);
+  try {
+    await press("Memory Match");
+  } finally {
+    rng.mockRestore();
+  }
+  const flip = (i) =>
+    fireEvent.press(screen.getByLabelText("Card " + i + ", hidden"));
+  await flip(1);
+  await flip(2);
+  expect(screen.getAllByLabelText(/, hidden$/)).toHaveLength(14);
+  await screen.findByLabelText("Card 1, hidden", {}, { timeout: 2500 });
+  await flip(1);
+  await flip(9);
+  expect(screen.getByText("1/8 PAIRS")).toBeTruthy();
+  expect(screen.getAllByLabelText(/, matched$/)).toHaveLength(2);
+  expect(screen.getByText(/Player 2 to play/)).toBeTruthy();
+});

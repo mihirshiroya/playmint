@@ -49,3 +49,22 @@ test("math accuracy follows the chosen level", () => {
     [48, 74, 96],
   );
 });
+import { winningLine } from "../src/games/lines.ts";
+test("win strokes join both ends through the last move and skip draws", () => {
+  for (const [g, line] of [
+    [games.tic, [2, 4, 6]],
+    [games.four, [14, 21, 28, 35]],
+    [games.gomoku, [15, 16, 17, 18, 19, 20]],
+  ]) {
+    const s = start(g, 2);
+    s.last = line[1];
+    s.winner = 1;
+    for (const i of line) s.b[i] = 1;
+    assert.deepEqual(
+      winningLine(g, s).sort((a, b) => a - b),
+      [line[0], line.at(-1)],
+    );
+    s.winner = -1;
+    assert.equal(winningLine(g, s), undefined);
+  }
+});
