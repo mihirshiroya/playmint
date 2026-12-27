@@ -3,37 +3,141 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>Wi-Fi table · Turntable</title
-  ><link rel="stylesheet" href="theme.css" />
-  <body>
-    <main style="--top: var(--blue)">
-      <header>
-        <a class="round" href="setup.html" aria-label="Back">←</a>Wi-Fi
-        table<span></span>
-      </header>
-      <h1>Two phones</h1>
+  />
+  <title>Play nearby · Turntable</title>
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+    main {
+      --top: var(--blue);
+    }
+    main:has(:target) {
+      --top: var(--lime);
+    }
+    section:not(:target),
+    main:has(:target) #browse {
+      display: none;
+    }
+    #browse {
+      display: block;
+    }
+    .room {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px;
+      background: white;
+      border-radius: 24px;
+      margin: 14px 0;
+      box-shadow: 0 6px 14px #243c6512;
+    }
+    .room span {
+      flex: 1;
+      font-size: 18px;
+    }
+    .room small {
+      display: block;
+      margin-top: 4px;
+      font-size: 13px;
+    }
+    .room .btn {
+      width: auto;
+      margin: 0;
+      padding: 12px 22px;
+    }
+    .room strong {
+      font-size: 26px;
+      display: grid;
+      place-items: center;
+      background: #fff84e;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      transform: rotate(-9deg);
+    }
+    .room:nth-of-type(even) strong {
+      background: #ffa1dc;
+      transform: rotate(8deg);
+    }
+    h1 {
+      --size: 15cqw;
+    }
+    h3 {
+      margin: 24px 0 0;
+    }
+    h3:before {
+      content: "";
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 100%;
+      background: #19bd68;
+      margin-right: 9px;
+      box-shadow: 0 0 0 4px #19bd6820;
+    }
+  </style>
+  <main>
+    <header>
+      <a href="setup.html" class="round" aria-label="Back">←</a>Wi-Fi · Two
+      phones<span></span>
+    </header>
+    <section id="browse">
+      <h1>Play nearby</h1>
       <span class="art hero team"></span>
-      <h2>Play nearby</h2>
+      <a class="btn black" href="#pick">Create room</a>
+      <h3>Nearby rooms · 2</h3>
+      <div class="room">
+        <strong>⚄</strong><span><b>Ludo</b><small>Mint SUNNY · 1/2</small></span
+        ><a href="#guest" class="btn black">Join</a>
+      </div>
+      <div class="room">
+        <strong>♛</strong
+        ><span><b>Checkers</b><small>Mint PEACH · 1/2</small></span
+        ><a href="#guest2" class="btn black">Join</a>
+      </div>
       <p>Use the same Wi-Fi or personal hotspot.</p>
-      <a class="btn black" href="library.html">Host a game</a>
-      <details>
-        <summary>Join as Player 2</summary>
-        <label class="field"
-          ><input
-            type="text"
-            aria-label="Host address"
-            placeholder="Host IPv4 address"
-        /></label>
-        <label class="field"
-          ><input
-            type="text"
-            aria-label="Code"
-            maxlength="6"
-            placeholder="Six-digit code"
-        /></label>
-        <a class="btn black" href="ludo.html">Preview match</a>
-      </details>
-      <p>UI preview only. Connect phones in the native app.</p>
-    </main>
-  </body>
+    </section>
+    <section id="pick">
+      <h1>Pick a game</h1>
+      <span class="art hero"></span><a href="#host" class="btn black">Ludo</a
+      ><a href="#host2" class="btn black">Checkers</a
+      ><a class="btn" href="#">Cancel</a>
+    </section>
+    <section id="host">
+      <h1>Ludo</h1>
+      <span class="art hero team"></span>
+      <h2>Mint SUNNY · 2/2</h2>
+      <div class="room"><strong>★</strong>Player 1 · Host</div>
+      <div class="room"><strong>✓</strong>Player 2 · Joined</div>
+      <a href="ludo.html" class="btn black">Start match</a
+      ><a class="btn" href="#">Leave room</a>
+    </section>
+    <section id="guest">
+      <h1>Ludo</h1>
+      <span class="art hero team"></span>
+      <h2>Mint SUNNY · 2/2</h2>
+      <div class="room"><strong>★</strong>Player 1 · Host</div>
+      <div class="room"><strong>✓</strong>Player 2 · Joined</div>
+      <h3>Waiting for host to start</h3>
+      <a class="btn" href="#">Leave room</a>
+    </section>
+    <section id="host2">
+      <h1>Checkers</h1>
+      <span class="art hero team"></span>
+      <h2>Mint PEACH · 2/2</h2>
+      <div class="room"><strong>★</strong>Player 1 · Host</div>
+      <div class="room"><strong>✓</strong>Player 2 · Joined</div>
+      <a href="checkers.html" class="btn black">Start match</a
+      ><a class="btn" href="#">Leave room</a>
+    </section>
+    <section id="guest2">
+      <h1>Checkers</h1>
+      <span class="art hero team"></span>
+      <h2>Mint PEACH · 2/2</h2>
+      <div class="room"><strong>★</strong>Player 1 · Host</div>
+      <div class="room"><strong>✓</strong>Player 2 · Joined</div>
+      <h3>Waiting for host to start</h3>
+      <a class="btn" href="#">Leave room</a>
+    </section>
+    <p>Room preview · Live discovery in the native app</p>
+  </main>
 </html>

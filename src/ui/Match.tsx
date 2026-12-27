@@ -3,6 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useFonts } from "expo-font";
 import { Image } from "react-native";
 import palettes from "./palettes.json";
+import order from "./boardOrder.json";
 import { Marble } from "./Surface";
 import { Tiles } from "./Tiles";
 import { from, pack } from "../games/axial";
@@ -103,45 +104,105 @@ export function Library({
         {all.length} GAMES ·{" "}
         {draft.mode === "solo" ? "PRACTICE BOTH SIDES" : "PICK A BOARD"}
       </Text>
-      {all.map(({ id, title }, i) => {
-        const g = games[id as Id];
-        return (
-          <Pressable
-            key={id}
-            accessibilityRole="button"
-            accessibilityLabel={title}
-            onPress={() => pick(id as Id)}
-            style={({ pressed }) => [s.seat, pressed && s.pressed]}
-          >
-            <View
-              style={[
-                s.chip,
-                { backgroundColor: pieces[i % 4], width: 54, height: 54 },
+      <View
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          justifyContent: "space-between",
+          rowGap: 24,
+        }}
+      >
+        {all.map(({ id, title }, i) => {
+          const g = games[id as Id],
+            tile = order.indexOf(id);
+          return (
+            <Pressable
+              key={id}
+              accessibilityRole="button"
+              accessibilityLabel={title}
+              onPress={() => pick(id as Id)}
+              style={({ pressed }) => [
+                { width: "48%", alignItems: "center", gap: 6 },
+                pressed && s.pressed,
               ]}
             >
-              <Text style={{ fontSize: 21, fontWeight: "900", color: ink }}>
-                {icons[id as Id]}
+              <Text
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  top: -16,
+                  fontSize: 64,
+                  letterSpacing: -5,
+                  color: "#509AFF",
+                  fontWeight: "900",
+                }}
+              >
+                {i + 1}
               </Text>
-            </View>
-            <View style={{ flex: 1, gap: 5 }}>
-              <Text style={s.text}>{title}</Text>
-              <Text style={s.label}>
-                {"map" in g
-                  ? g.map.cells.length + " SPACES"
-                  : id === "math"
-                    ? "6 ROUNDS"
-                    : id === "memory"
-                      ? "8 PAIRS"
-                      : id === "dots"
-                        ? "4 × 4 BOXES"
-                        : g.w + " × " + g.h}{" "}
-                · {g.multi ? "2–4" : "2"} PLAYERS
-              </Text>
-            </View>
-            <Text style={s.text}>›</Text>
-          </Pressable>
-        );
-      })}
+              <View
+                style={{
+                  backgroundColor: pieces[i % 4],
+                  width: 86,
+                  height: 86,
+                  borderRadius: 20,
+                  overflow: "hidden",
+                  borderWidth: 4,
+                  borderColor: "white",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  transform: [{ rotate: i % 2 ? "9deg" : "-9deg" }],
+                  boxShadow: "0 6px 10px #24184729",
+                }}
+              >
+                {tile >= 0 && (
+                  <Image
+                    source={require("../../assets/boards.png")}
+                    style={{
+                      position: "absolute",
+                      width: 390,
+                      height: 312,
+                      left: -78 * (tile % 5),
+                      top: -78 * Math.floor(tile / 5),
+                    }}
+                  />
+                )}
+                <Text
+                  style={{
+                    fontSize: 32,
+                    color: ink,
+                    backgroundColor: "#ffffffed",
+                    borderRadius: 15,
+                    paddingHorizontal: 7,
+                    fontWeight: "900",
+                  }}
+                >
+                  {icons[id as Id]}
+                </Text>
+              </View>
+              <View style={{ gap: 4, alignItems: "center" }}>
+                <Text style={[s.text, { textAlign: "center" }]}>{title}</Text>
+                <Text
+                  style={[
+                    s.label,
+                    { fontSize: 10, letterSpacing: 0, textAlign: "center" },
+                  ]}
+                >
+                  {"map" in g
+                    ? g.map.cells.length + " SPACES"
+                    : id === "math"
+                      ? "6 ROUNDS"
+                      : id === "memory"
+                        ? "8 PAIRS"
+                        : id === "dots"
+                          ? "4 × 4 BOXES"
+                          : g.w + " × " + g.h}{" "}
+                  · {g.multi ? "2–4" : "2"} PLAYERS
+                </Text>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
     </>
   );
 }

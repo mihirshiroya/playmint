@@ -1,8 +1,8 @@
 import { StyleSheet } from "react-native";
-export const ink = "#192F2C",
+export const ink = "#0B0B11",
   green = "#00644F",
   paper = "#FAF6EA",
-  muted = "#53625D";
+  muted = "#363344";
 export const colors = ["#FF986F", "#70D6BD", "#F9CE59", "#BCABFF"];
 export const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: paper },
@@ -18,8 +18,8 @@ export const s = StyleSheet.create({
   text: { color: ink, fontSize: 17, fontWeight: "700" },
   label: { color: muted, fontWeight: "800", fontSize: 13, letterSpacing: 1.3 },
   choice: {
-    backgroundColor: "#EBE8DC",
-    borderRadius: 16,
+    backgroundColor: "white",
+    borderRadius: 32,
     minHeight: 50,
     alignItems: "center",
     justifyContent: "center",
@@ -56,11 +56,11 @@ export const s = StyleSheet.create({
   },
   action: {
     padding: 19,
-    backgroundColor: green,
-    borderRadius: 20,
+    backgroundColor: ink,
+    borderRadius: 36,
     alignItems: "center",
     borderBottomWidth: 4,
-    borderColor: "#003E35",
+    borderColor: "#101015",
   },
   pressed: { opacity: 0.75, transform: [{ scale: 0.98 }] },
 });
