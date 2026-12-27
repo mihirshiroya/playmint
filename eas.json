@@ -2,8 +2,15 @@
   "build": {
     "preview": {
       "distribution": "internal",
-      "env": { "EXPO_PUBLIC_PREVIEW": "true" },
-      "android": { "buildType": "apk" }
+      "env": {
+        "EXPO_PUBLIC_PREVIEW": "true"
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "cache": {
+        "disabled": true
+      }
     }
   }
 }

@@ -5,6 +5,8 @@
   "main": "index.ts",
   "scripts": {
     "start": "expo start",
+    "preview:android": "node tools/preview-main.mjs",
+    "eas-build-pre-install": "node tools/verify-preview.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"tests/*.mjs\"",
     "test:ui": "jest --runInBand ui-tests",

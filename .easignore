@@ -1,0 +1,13 @@
+node_modules/
+.expo/
+dist/
+/android/
+/ios/
+*.apk
+*.aab
+*.hbc
+*.jks
+*.keystore
+.env*
+/mobile-ui/
+/docs/

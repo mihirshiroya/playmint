@@ -40,7 +40,13 @@ All twenty-two games support two seats over a shared private network. Install a 
 
 Rooms are open to other devices on the network. Discovery uses Bonjour / Android NSD over multicast DNS. Use a trusted private IPv4 network that allows multicast and direct connections. Traffic over TCP port 43521 is unencrypted. Avoid public networks and port forwarding. If the connection times out, check permissions and try a private network that allows communication between devices. Some hotspots isolate clients.
 
-## Android previews
+## Expo Android previews
+
+From your linked playmint checkout with Node 24, Git and the EAS CLI installed, run `npm run preview:android`. This builds a temporary clone of the latest GitHub main, preserves the Expo project ID from your local app.json and requests a clean build. It excludes uncommitted work. Set `EXPO_PROJECT_ID` if your project's ID lives outside app.json. Run `npm run preview:android -- --check` to verify source without starting a build.
+
+A plain `eas build` uploads your working directory. It does not fetch GitHub changes. The preview pre-install check rejects outdated commits and generated Android projects. The resulting launcher label is Mint followed by the short commit.
+
+## GitHub Android previews
 
 Each push to [main](https://github.com/mihirshiroya/playmint/commits/main/) starts a clean [Android preview](https://github.com/mihirshiroya/playmint/actions/workflows/android-preview.yml?query=branch%3Amain). Match the first seven characters of the latest commit to the workflow run. A link to a previous artifact always downloads that older build.
 
