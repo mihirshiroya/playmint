@@ -1,9 +1,7 @@
 import { StyleSheet } from "react-native";
 export const ink = "#0B0B11",
-  green = "#00644F",
-  paper = "#FAF6EA",
+  paper = "#FFFFFF",
   muted = "#363344";
-export const colors = ["#FF986F", "#70D6BD", "#F9CE59", "#BCABFF"];
 export const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: paper },
   body: {
@@ -31,21 +29,10 @@ export const s = StyleSheet.create({
     backgroundColor: "white",
     borderRadius: 22,
     padding: 14,
-    borderWidth: 1,
-    borderColor: "#E2DED1",
+    boxShadow: "0 4px 12px #1713400D",
     gap: 14,
     flexDirection: "row",
     alignItems: "center",
-  },
-  chip: {
-    minWidth: 44,
-    minHeight: 44,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 40,
-    borderBottomWidth: 4,
-    borderColor: "#192F2C36",
-    padding: 6,
   },
   input: {
     fontSize: 18,

@@ -42,7 +42,11 @@ Rooms are open to other devices on the network. Discovery uses Bonjour / Android
 
 ## Android previews
 
-Each push to main starts [Android preview](https://github.com/mihirshiroya/playmint/actions/workflows/android-preview.yml). Choose the latest successful run for your commit. Download the Turntable-Android artifact, extract the ZIP and install the APK. Open **Turntable Preview**. The yellow Welcome screen shows the version and first seven characters of the source commit. The Android-screens artifact contains screenshots taken from the same APK in an emulator. Native checks alone do not publish an APK. An existing installation does not update when main changes.
+Each push to [main](https://github.com/mihirshiroya/playmint/commits/main/) starts a clean [Android preview](https://github.com/mihirshiroya/playmint/actions/workflows/android-preview.yml?query=branch%3Amain). Match the first seven characters of the latest commit to the workflow run. A link to a previous artifact always downloads that older build.
+
+Download the Turntable-Android artifact, extract the ZIP and install the APK. Tap **Open** in the installer or use **Mint** followed by the seven-character commit. The yellow Welcome screen shows the same revision. The new preview package is `com.mihirshiroya.playmint.preview`. An existing Turntable installation can remain on the phone and will still open its own version. New previews update the preview package when signed with the same key.
+
+The workflow verifies the installed APK checksum, source revision and rendered startup colors on an Android emulator before uploading the APK. The Android-screens artifact includes screenshots and the checksum in build.txt. Native checks alone do not publish an APK.
 
 ## Development
 

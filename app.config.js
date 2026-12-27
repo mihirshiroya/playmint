@@ -1,4 +1,3 @@
-// Keep the same application ID so previews can update an existing installation.
 module.exports = ({ config }) => {
   const preview = process.env.EXPO_PUBLIC_PREVIEW;
   if (!preview) return config;
@@ -9,11 +8,13 @@ module.exports = ({ config }) => {
   ).slice(0, 7);
   return {
     ...config,
-    name: "Turntable Preview",
+    name: revision ? "Mint " + revision : "Mint Preview",
     android: {
       ...config.android,
+      package: config.android.package + ".preview",
+      allowBackup: false,
       versionCode: process.env.GITHUB_RUN_NUMBER
-        ? 111 + Number(process.env.GITHUB_RUN_NUMBER)
+        ? config.android.versionCode + Number(process.env.GITHUB_RUN_NUMBER)
         : config.android.versionCode,
     },
     version: revision ? config.version + "-" + revision : config.version,

@@ -10,6 +10,7 @@ permissions:
   contents: read
 jobs:
   preview:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -18,6 +19,8 @@ jobs:
       EXPO_PUBLIC_REVISION: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
+      - name: Require the current main commit
+        run: test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -27,21 +30,24 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci --include=dev
-      - run: npx expo prebuild --platform android --no-install
+      - run: npx expo prebuild --clean --platform android --no-install
       - uses: gradle/actions/setup-gradle@v4
       - name: Build standalone preview using the template debug key
         working-directory: android
-        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 -Pandroid.enableMinifyInReleaseBuilds=false --max-workers=2
+        run: ./gradlew clean :app:assembleRelease --no-build-cache --rerun-tasks -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 -Pandroid.enableMinifyInReleaseBuilds=false --max-workers=2
       - name: Check embedded app and launch artwork
         run: |
           apk=android/app/build/outputs/apk/release/app-release.apk
           python3 - "$apk" <<'PYTHON'
-          import pathlib, sys, zipfile
+          import os, pathlib, sys, zipfile
           with zipfile.ZipFile(sys.argv[1]) as apk:
               bundle = apk.read("assets/index.android.bundle")
               for text in (b"Welcome!", b"Game on!", b"All set!", b"Playroom", b"Choose a game"):
                   if text not in bundle:
                       raise SystemExit(f"Missing Android screen: {text!r}")
+              revision = os.environ["GITHUB_SHA"][:7].encode()
+              if revision not in bundle or b"Set the table" in bundle or b"PICK A BOARD" in bundle:
+                  raise SystemExit("Wrong source revision or legacy startup UI")
               resources = apk.read("resources.arsc")
               for key in ("splashscreen_logo", "splashscreen_background"):
                   if not any(key.encode(codec) in resources for codec in ("utf8","utf-16le")):
@@ -52,17 +58,15 @@ jobs:
           PYTHON
           echo "Built from main commit $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           cp "$apk" "Turntable-$(node -p 'require("./app.json").expo.version')-${GITHUB_SHA:0:7}.apk"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Turntable-Android-${{ github.sha }}
-          path: Turntable-*.apk
-          if-no-files-found: error
-          retention-days: 14
       - name: Enable emulator acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Prepare screenshot checks
+        run: |
+          python3 -m venv "$RUNNER_TEMP/screens"
+          "$RUNNER_TEMP/screens/bin/pip" install Pillow==11.3.0
       - name: Verify the installed preview on Android
         uses: reactivecircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808
         with:
@@ -70,10 +74,20 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: python3 tools/check-android.py
+          script: ${{ runner.temp }}/screens/bin/python tools/check-android.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Android-screens-${{ github.sha }}
           path: android-screens/
+          retention-days: 14
+      - name: Reject superseded previews
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          sha256sum Turntable-*.apk >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Turntable-Android-${{ github.sha }}
+          path: Turntable-*.apk
+          if-no-files-found: error
           retention-days: 14
