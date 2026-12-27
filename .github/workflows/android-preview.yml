@@ -26,17 +26,28 @@ jobs:
           java-version: 21
       - run: npm ci --include=dev
       - run: npx expo prebuild --platform android --no-install
+      - uses: gradle/actions/setup-gradle@v4
       - name: Build standalone preview using the template debug key
         working-directory: android
         run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a -Pandroid.enableMinifyInReleaseBuilds=false --max-workers=2
       - name: Check embedded app and launch artwork
         run: |
           apk=android/app/build/outputs/apk/release/app-release.apk
-          unzip -p "$apk" assets/index.android.bundle > "$RUNNER_TEMP/app.bundle"
-          for text in 'Welcome!' 'Game on!' 'All set!' 'Playroom' 'Choose a game'; do
-            grep -aFq "$text" "$RUNNER_TEMP/app.bundle"
-          done
-          unzip -Z1 "$apk" | grep 'splashscreen_logo'
+          python3 - "$apk" <<'PYTHON'
+          import pathlib, sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as apk:
+              bundle = apk.read("assets/index.android.bundle")
+              for text in (b"Welcome!", b"Game on!", b"All set!", b"Playroom", b"Choose a game"):
+                  if text not in bundle:
+                      raise SystemExit(f"Missing Android screen: {text!r}")
+              resources = apk.read("resources.arsc")
+              for key in ("splashscreen_logo", "splashscreen_background"):
+                  if not any(key.encode(codec) in resources for codec in ("utf8","utf-16le")):
+                      raise SystemExit(f"Missing Android resource: {key}")
+              res = pathlib.Path("android/app/src/main/res")
+              assert (res / "drawable-xxxhdpi/splashscreen_logo.png").stat().st_size > 1000
+              assert "#FFF84E" in (res / "values/colors.xml").read_text().upper()
+          PYTHON
           cp "$apk" "Turntable-$(node -p 'require("./app.json").expo.version')-${GITHUB_SHA:0:7}.apk"
       - uses: actions/upload-artifact@v4
         with:
