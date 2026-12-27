@@ -1,3 +1,4 @@
+import { actionTone, resultTone } from "./sounds";
 import { Avatar } from "./Characters";
 import { Brain } from "./Brain";
 import { LinearGradient } from "expo-linear-gradient";
@@ -261,21 +262,24 @@ export function Match({
   const [paused, pause] = useState(false);
   const privateGame = !link && id === "sea" && draft.mode !== "ai";
   const [hidden, hide] = useState(privateGame);
+  const perspective = link?.seat ?? (draft.mode === "ai" ? 1 : undefined);
   const bot = t.turn === 2 && draft.mode === "ai" && !t.winner;
   const options = useMemo(() => (t.winner ? [] : g.moves(t)), [g, t]);
   useEffect(() => {
     if (!sound || paused || id !== "snakes" || !t.die) return;
     const shifts = t.message.match(/(\d+) → (\d+)/);
     const tone = t.winner
-      ? "win"
+      ? resultTone(t.winner, perspective)
       : shifts
         ? Number(shifts[1]) < Number(shifts[2])
           ? "climb"
           : "slide"
-        : "hop";
+        : t.message.includes("Overshot")
+          ? "miss"
+          : "hop";
     const timer = setTimeout(
       () => cue(tone),
-      590 + (motion && shifts ? t.roll * 135 : 0),
+      590 + (motion && (shifts || t.winner) ? t.roll * 135 : 0),
     );
     return () => clearTimeout(timer);
   }, [t, sound, paused, motion, id]);
@@ -336,22 +340,8 @@ export function Match({
       rolling
         ? "dice"
         : next.winner
-          ? "win"
-          : /Captur|Hit|Claimed|Pair found|Correct!/.test(next.message)
-            ? "capture"
-            : id === "ludo"
-              ? "hop"
-              : id === "four"
-                ? "drop"
-                : id === "sea"
-                  ? "water"
-                  : id === "memory" || id === "reversi"
-                    ? "flip"
-                    : id === "go" || id === "gomoku" || id === "checkers"
-                      ? "stone"
-                      : "map" in g
-                        ? "glide"
-                        : "turn",
+          ? resultTone(next.winner, perspective)
+          : actionTone(id, next.message),
     );
     select(next.target >= 0 && id === "checkers" ? next.target : -1);
     hide(privateGame && !next.winner);

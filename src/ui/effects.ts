@@ -3,6 +3,11 @@ import * as Haptics from "expo-haptics";
 import { useState } from "react";
 
 export function useEffects() {
+  const reward = useAudioPlayer(require("../../assets/reward.wav"));
+  const miss = useAudioPlayer(require("../../assets/miss.wav"));
+  const link = useAudioPlayer(require("../../assets/link.wav"));
+  const draw = useAudioPlayer(require("../../assets/draw.wav"));
+  const finish = useAudioPlayer(require("../../assets/finish.wav"));
   const stone = useAudioPlayer(require("../../assets/stone.wav"));
   const drop = useAudioPlayer(require("../../assets/drop.wav"));
   const flip = useAudioPlayer(require("../../assets/flip.wav"));
@@ -21,6 +26,11 @@ export function useEffects() {
   const [sound, setSound] = useState(true);
   function cue(
     kind:
+      | "reward"
+      | "miss"
+      | "link"
+      | "draw"
+      | "finish"
       | "stone"
       | "drop"
       | "flip"
@@ -44,6 +54,11 @@ export function useEffects() {
       dice,
       win,
       capture,
+      reward,
+      miss,
+      link,
+      draw,
+      finish,
       stone,
       drop,
       flip,
