@@ -13,7 +13,7 @@ export const Surface = memo(function Surface({
   duo?: boolean;
   trio?: boolean;
 }) {
-  if (id === "memory" || id === "math") return null;
+  if (id === "memory" || id === "math" || id === "chess") return null;
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <SvgXml

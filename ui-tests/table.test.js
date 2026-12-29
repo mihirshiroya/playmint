@@ -316,3 +316,86 @@ test("a double tap in flight only plants one knife", async () => {
     jest.useRealTimers();
   }
 });
+
+const chessTap = async (...squares) => {
+  for (const square of squares)
+    await fireEvent.press(
+      screen.getByLabelText(new RegExp("^" + square + "( |$)")),
+    );
+};
+test("chess rejects an illegal move, plays Fool's Mate, flips and resets", async () => {
+  await press("Review table");
+  await press("Choose a game");
+  await press("Chess");
+  expect(screen.getByText("White · Player 1 to play")).toBeTruthy();
+  await chessTap("f2", "f5");
+  expect(screen.getByLabelText("f2 White pawn")).toBeTruthy();
+  await chessTap("f2", "f3");
+  expect(screen.getByText("Black · Player 2 to play")).toBeTruthy();
+  await press("Flip board");
+  await chessTap("e7", "e5", "g2", "g4", "d8", "h4");
+  expect(screen.getByText("Black · Player 2 wins!")).toBeTruthy();
+  expect(screen.getByText(/Qh4# · Checkmate/)).toBeTruthy();
+  await press("Rematch");
+  expect(screen.getByLabelText("d8 Black queen")).toBeTruthy();
+  expect(screen.queryByText(/Checkmate/)).toBeNull();
+});
+test("promotion requires an explicit choice and can be cancelled", async () => {
+  await press("Review table");
+  await press("Choose a game");
+  await press("Chess");
+  await chessTap(
+    "a2",
+    "a4",
+    "h7",
+    "h5",
+    "a4",
+    "a5",
+    "h5",
+    "h4",
+    "a5",
+    "a6",
+    "h4",
+    "h3",
+    "a6",
+    "b7",
+    "h3",
+    "g2",
+    "b7",
+    "a8",
+  );
+  for (const piece of ["queen", "rook", "bishop", "knight"])
+    expect(screen.getByLabelText("Promote to " + piece)).toBeTruthy();
+  await press("Cancel");
+  expect(screen.getByLabelText("b7 White pawn")).toBeTruthy();
+  await chessTap("a8");
+  await fireEvent.press(screen.getByLabelText("Promote to knight"));
+  expect(screen.getByLabelText("a8 White knight")).toBeTruthy();
+  expect(screen.getByLabelText("Captured rook, pawn")).toBeTruthy();
+}, 15000);
+test("chess AI responds once and returns the move to White", async () => {
+  await press("1 vs AI");
+  await press("Review table");
+  await press("Choose a game");
+  await press("Chess");
+  await chessTap("e2", "e4");
+  expect(screen.getByText(/Computer is thinking/)).toBeTruthy();
+  expect(
+    await screen.findByText("White · Player 1 to play", {}, { timeout: 4000 }),
+  ).toBeTruthy();
+  expect(screen.getByLabelText("e4 White pawn")).toBeTruthy();
+});
+test("resignation takes confirmation and never leaks into a rematch", async () => {
+  await press("Review table");
+  await press("Choose a game");
+  await press("Chess");
+  await press("Resign");
+  await press("Keep playing");
+  await chessTap("e2", "e4");
+  await press("Resign");
+  await press("Confirm resignation");
+  expect(screen.getByText("White · Player 1 wins!")).toBeTruthy();
+  expect(screen.getByText("Black resigned")).toBeTruthy();
+  await press("Rematch");
+  expect(screen.getByText("Resign")).toBeTruthy();
+});

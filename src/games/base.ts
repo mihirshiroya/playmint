@@ -25,6 +25,7 @@ export type Game = {
   h: number;
   help: string;
   multi?: boolean;
+  resign?: (s: State) => State;
   setup?: (s: State, random: () => number) => void;
   moves: (s: State) => number[];
   play: (s: State, i: number, rng: () => number) => void;
@@ -51,8 +52,12 @@ export function start(g: Game, n = 2, rng = Math.random) {
   g.setup?.(s, rng);
   return s;
 }
+// A resignation is a match action, never a candidate for the computer.
+export const RESIGN = -2;
 export function move(g: Game, s: State, i: number, rng = Math.random) {
-  if (s.winner || !g.moves(s).includes(i)) return s;
+  if (s.winner) return s;
+  if (i === RESIGN && g.resign) return g.resign(s);
+  if (!g.moves(s).includes(i)) return s;
   const next = {
     ...s,
     b: s.b.slice(),

@@ -4,7 +4,7 @@ import { registry, catalog } from "../src/core/registry.ts";
 test("only valid listings enter a registry", () => {
   const item = { id: "fixture", title: "Fixture", modes: ["solo"] };
   assert.deepEqual(registry([]), []);
-  assert.equal(catalog.length, 24);
+  assert.equal(catalog.length, 25);
   assert.deepEqual(registry([item]), [item]);
   assert.throws(() => registry([item, item]));
   assert.throws(() => registry([{ ...item, id: " " }]));

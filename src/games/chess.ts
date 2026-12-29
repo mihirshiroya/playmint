@@ -75,6 +75,13 @@ export function chessPosition(fen?: string): Game {
     setup(s) {
       position(s, new Chess(fen));
     },
+    resign(s) {
+      return {
+        ...s,
+        winner: 3 - s.turn,
+        message: (s.turn === 1 ? "White" : "Black") + " resigned",
+      };
+    },
     moves(s) {
       return s.winner
         ? []

@@ -1,4 +1,5 @@
 {
+  "chess": { "rim": "#153F38", "bed": "#58967F" },
   "memory": { "rim": "#27204B", "bed": "#6542DB" },
   "math": { "rim": "#122943", "bed": "#73EACF" },
   "checkers": {

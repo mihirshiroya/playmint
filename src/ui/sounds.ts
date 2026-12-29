@@ -7,6 +7,14 @@ export function resultTone(winner: number, seat?: number) {
   return seat && winner !== seat ? "finish" : "win";
 }
 export function actionTone(id: Id, message: string) {
+  if (id === "chess")
+    return message.includes("Check")
+      ? "reward"
+      : message.includes("x")
+        ? "capture"
+        : message.startsWith("O-O")
+          ? "glide"
+          : "stone";
   if (/No match|Missed|Overshot/.test(message)) return "miss";
   if (/Claimed|Pair found|Correct!/.test(message)) return "reward";
   if (/Captur|Hit/.test(message)) return "capture";

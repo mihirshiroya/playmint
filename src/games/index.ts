@@ -1,3 +1,4 @@
+import { chess } from "./chess.ts";
 import { memory, math } from "./brain.ts";
 import { hex, havannah, chinese } from "./axial.ts";
 import { originals } from "./islands.ts";
@@ -22,6 +23,7 @@ export const games = {
   snakes,
   memory,
   math,
+  chess,
 };
 export type Id = keyof typeof games;
 export { choose, levels, type Difficulty } from "./ai.ts";

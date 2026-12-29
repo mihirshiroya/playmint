@@ -111,3 +111,31 @@ test("stalemate, insufficient material, 50 moves and repetition are draws", () =
     assert.ok(s.message.includes(reason));
   }
 });
+
+import { room, enter, replay } from "../src/network/session.ts";
+test("two phones agree on captures and knight underpromotion and reject forged or stale moves", () => {
+  const host = room("chess");
+  let guest = enter(host.join());
+  assert.equal(host.play(1, 0, 0), undefined);
+  for (const text of "a2a4 h7h5 a4a5 h5h4 a5a6 h4h3 a6b7 h3g2 b7a8n".split(
+    " ",
+  )) {
+    const a = find(guest.state, text);
+    const { event, frame } = host.play(guest.state.turn, guest.revision, a);
+    assert.equal(host.play(frame.state.turn, guest.revision, a), undefined);
+    guest = replay(guest, JSON.parse(JSON.stringify(event)));
+    assert.deepEqual(guest, frame);
+  }
+  assert.equal(guest.state.b[0], 2);
+  assert.deepEqual(guest.state.chess.captured, [7, 1, 10]);
+});
+import { RESIGN } from "../src/games/base.ts";
+test("only the active seat can resign and both phones end the match", () => {
+  const host = room("chess"),
+    guest = enter(host.join());
+  assert.equal(host.play(2, 0, RESIGN), undefined);
+  const { frame, event } = host.play(1, 0, RESIGN);
+  assert.equal(frame.state.winner, 2);
+  assert.deepEqual(replay(guest, event), frame);
+  assert.equal(host.play(1, 1, RESIGN), undefined);
+});

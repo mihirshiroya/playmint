@@ -1,3 +1,5 @@
+import { ChessBoard, ChessHistory, Taken } from "./ChessBoard";
+import { ChessIcon } from "./ChessPieces";
 import { actionTone, resultTone } from "./sounds";
 import { Avatar } from "./Characters";
 import { Brain } from "./Brain";
@@ -23,7 +25,7 @@ import { type PlayId, isArcade } from "../arcade/catalog";
 import { BladeIcon, SumoIcon } from "../arcade/SumoArt";
 import { catalog } from "../core/registry";
 import { games, choose, type Id } from "../games";
-import { start, move } from "../games/base";
+import { start, move, RESIGN } from "../games/base";
 import { jump } from "../games/strategy";
 import { Die } from "./Die";
 import { Board, marks, pieces } from "./Board";
@@ -71,6 +73,7 @@ export function Button({
   );
 }
 const icons: Record<Id, string> = {
+  chess: "♞",
   memory: "✦",
   math: "±",
   hex: "⬡",
@@ -102,7 +105,15 @@ export function Library({
   pick: (id: PlayId) => void;
 }) {
   const [filter, setFilter] = useState("All");
-  const featured = ["sumo", "blade", "checkers", "ludo", "tic", "four"];
+  const featured = [
+    "chess",
+    "checkers",
+    "sumo",
+    "blade",
+    "ludo",
+    "tic",
+    "four",
+  ];
   const all = catalog
     .filter((entry) => entry.modes.includes(draft.mode))
     .sort(
@@ -209,7 +220,8 @@ export function Library({
                 )}
                 {id === "sumo" && <SumoIcon size={92} />}
                 {id === "blade" && <BladeIcon size={92} />}
-                {tile < 0 && !isArcade(id) && (
+                {id === "chess" && <ChessIcon />}
+                {tile < 0 && !isArcade(id) && id !== "chess" && (
                   <Text style={{ fontSize: 38, fontWeight: "900", color: ink }}>
                     {id === "memory" ? "🍓" : icons[id as Id]}
                   </Text>
@@ -271,6 +283,8 @@ export function Match({
   const [localState, set] = useState(fresh);
   const t = link?.state ?? localState;
   const [selected, select] = useState(-1);
+  const [resigning, confirmResign] = useState(false);
+  const [flipped, flip] = useState(link?.seat === 2);
   const [zoom, setZoom] = useState(false);
   const [paused, pause] = useState(false);
   const privateGame = !link && id === "sea" && draft.mode !== "ai";
@@ -335,7 +349,11 @@ export function Match({
   function act(i: number) {
     if (lock.current || paused || hidden || t.winner) return;
     if (link) {
-      if (link.seat === t.turn && legal.includes(i)) {
+      if (
+        link.seat === t.turn &&
+        (legal.includes(i) ||
+          (i === RESIGN && id === "chess" && !!legal.length))
+      ) {
         lock.current = true;
         link.send(i);
       }
@@ -364,6 +382,7 @@ export function Match({
   }
   useEffect(() => {
     lock.current = false;
+    confirmResign(false);
     if (link && link.action !== null) feedback(t, link.action);
   }, [t]);
   useEffect(() => {
@@ -421,16 +440,26 @@ export function Match({
   const lime = "#CBFF4C";
   const mono = ["reversi", "go", "gomoku"].includes(id);
   const shadeFor = (i: number) =>
-    mono
+    id === "chess"
       ? i
-        ? "#F6F4ED"
-        : "#252739"
-      : id === "four" && i === 1
-        ? "#FFCF2F"
-        : pieces[i];
+        ? "#1B2738"
+        : "#FFF2D8"
+      : mono
+        ? i
+          ? "#F6F4ED"
+          : "#252739"
+        : id === "four" && i === 1
+          ? "#FFCF2F"
+          : pieces[i];
   const symbolGame = id === "tic" || id === "ultimate";
   const name = (n: number) =>
-    (symbolGame ? marks[n - 1] + " " : "") + names[n - 1];
+    (symbolGame
+      ? marks[n - 1] + " "
+      : id === "chess"
+        ? n === 1
+          ? "White · "
+          : "Black · "
+        : "") + names[n - 1];
   const turnLabel =
     moving || revealing
       ? "UP NEXT"
@@ -464,7 +493,14 @@ export function Match({
         ]}
       >
         {names.map((player, i) => {
-          if ((names.length === 2 ? i === 1 : i >= 2) !== bottom) return null;
+          if (
+            (id === "chess"
+              ? i === (flipped ? 1 : 0)
+              : names.length === 2
+                ? i === 1
+                : i >= 2) !== bottom
+          )
+            return null;
           const active = (t.winner || t.turn) === i + 1;
           const shade = shadeFor(i);
           const foreground = active ? paper : ink;
@@ -571,15 +607,20 @@ export function Match({
                       ? "★ Winner"
                       : "P" +
                         (i + 1) +
-                        (mono
+                        (id === "chess"
                           ? i
-                            ? " · White"
-                            : " · Black"
-                          : symbolGame
-                            ? " · " + marks[i]
-                            : "")}
+                            ? " · Black"
+                            : " · White"
+                          : mono
+                            ? i
+                              ? " · White"
+                              : " · Black"
+                            : symbolGame
+                              ? " · " + marks[i]
+                              : "")}
                   </Text>
                 </View>
+                {t.chess && <Taken seat={i + 1} captured={t.chess.captured} />}
                 {(id === "dots" || id === "reversi") && (
                   <Text
                     style={{
@@ -763,6 +804,11 @@ export function Match({
               {!!t.message && (
                 <Text style={{ color: paper, fontSize: 16 }}>{t.message}</Text>
               )}
+              {t.chess && t.last === -1 && !t.winner && (
+                <Text style={{ color: paper }}>
+                  Tap a piece, then a marked square.
+                </Text>
+              )}
               {!t.winner && id === "checkers" && (
                 <Text style={{ color: paper }}>
                   {jump(options[0]) ? "Jump required · " : ""}
@@ -798,7 +844,17 @@ export function Match({
               </Text>
             )}
             {cards(false)}
-            {id === "memory" || id === "math" ? (
+            {id === "chess" ? (
+              <ChessBoard
+                key={t.winner ? "result" : "playing"}
+                state={t}
+                legal={legal}
+                motion={motion}
+                act={act}
+                flipped={flipped}
+                onSelect={() => cue("tap")}
+              />
+            ) : id === "memory" || id === "math" ? (
               <Brain
                 {...board}
                 state={miss && !revealing ? { ...t, open: [] } : t}
@@ -818,6 +874,7 @@ export function Match({
               <Board {...board} />
             )}
             {cards(true)}
+            {t.chess && <ChessHistory moves={t.chess.notation} />}
             {race &&
               !!legal.length &&
               (id === "ludo" && t.roll ? (
@@ -840,11 +897,43 @@ export function Match({
               </>
             )}
             <View style={s.row}>
-              {(g.w >= 8 || "map" in g) && (
-                <Button
-                  label={zoom ? "Fit board" : "Zoom in"}
-                  press={() => setZoom(!zoom)}
-                />
+              {id === "chess" ? (
+                resigning && legal.length ? (
+                  <>
+                    <Button
+                      label="Keep playing"
+                      press={() => confirmResign(false)}
+                    />
+                    <Button
+                      primary
+                      label="Confirm resignation"
+                      press={() => act(RESIGN)}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      label="Flip board"
+                      press={() => {
+                        flip((v) => !v);
+                        cue("tap");
+                      }}
+                    />
+                    {!!legal.length && (
+                      <Button
+                        label="Resign"
+                        press={() => confirmResign(true)}
+                      />
+                    )}
+                  </>
+                )
+              ) : (
+                (g.w >= 8 || "map" in g) && (
+                  <Button
+                    label={zoom ? "Fit board" : "Zoom in"}
+                    press={() => setZoom(!zoom)}
+                  />
+                )
               )}
               {id === "go" && legal.includes(361) && (
                 <Button label="Pass" press={() => act(361)} />

@@ -109,7 +109,12 @@ try:
                         ("03-review", "Choose a game")]:
         revision = os.environ["GITHUB_SHA"][:7] if name == "01-welcome" else None
         adb("shell", "input", "tap", *screen(name, label, revision))
-    adb("shell", "input", "tap", *screen("04-playroom", "Sumo Clash", "Checkers"))
+    adb("shell", "input", "tap", *screen("04-playroom", "Chess", "Checkers"))
+    adb("shell", "input", "tap", *screen("04a-chess", "e2 White pawn"))
+    adb("shell", "input", "tap", *screen("04b-selected", "e4"))
+    adb("shell", "input", "tap", *screen("04c-opening", "Match options", "e4 White pawn"))
+    adb("shell", "input", "tap", *screen("04d-menu", "Leave match"))
+    adb("shell", "input", "tap", *screen("04e-games", "Sumo Clash", "Checkers"))
     adb("shell", "input", "tap", *screen("05-sumo", "Start bout"))
     adb("shell", "input", "tap", *screen("06-bout", "Pause game"))
     adb("shell", "input", "tap", *screen("07-pause", "Leave match"))
