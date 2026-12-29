@@ -9,13 +9,16 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFonts } from "expo-font";
-import { games, type Id } from "../games";
+import { games } from "../games";
+import { arcade, type PlayId } from "../arcade/catalog";
+import { Arcade } from "../arcade/Arcade";
 import { Button, Library, Match } from "./Match";
 import { initial } from "../core/roster";
-import { localAddress, port, type Link } from "../network/session";
-import { connect } from "../network/connect";
+import { localAddress, port } from "../network/session";
+import { connect, type RoomLink } from "../network/connect";
 import { s } from "./theme";
 import type { useEffects } from "./effects";
+const library = { ...games, ...arcade };
 const type = "turntable";
 type Table = Parameters<typeof connect>[0];
 function Nearby({ join }: { join: (table: Table) => void }) {
@@ -27,9 +30,9 @@ function Nearby({ join }: { join: (table: Table) => void }) {
       id = service.txt?.game;
     return ip &&
       service.port === port &&
-      Object.hasOwn(games, id) &&
+      Object.hasOwn(library, id) &&
       /^Mint [A-Z]{5}$/.test(service.name)
-      ? [{ ip, id: id as Id, name: service.name }]
+      ? [{ ip, id: id as PlayId, name: service.name }]
       : [];
   });
   return (
@@ -38,7 +41,7 @@ function Nearby({ join }: { join: (table: Table) => void }) {
       {tables.map((table) => (
         <View key={table.name} style={s.seat}>
           <View style={{ flex: 2 }}>
-            <Text style={s.text}>{games[table.id].title}</Text>
+            <Text style={s.text}>{library[table.id].title}</Text>
             <Text>{table.name} · 1/2</Text>
           </View>
           <Button primary label="Join" press={() => join(table)} />
@@ -65,7 +68,7 @@ export function Wifi({
   });
   const [table, setTable] = useState<Table>(),
     [status, say] = useState(""),
-    [link, update] = useState<Link | null>(null),
+    [link, update] = useState<RoomLink | null>(null),
     [hosting, host] = useState(false);
   const start = useRef<(() => void) | undefined>(undefined);
   function reset() {
@@ -129,6 +132,18 @@ export function Wifi({
         .finally(() => z.removeDeviceListeners());
     };
   }, [table, status]);
+  if (link && "subscribe" in link) {
+    return (
+      <Arcade
+        {...effects}
+        id={link.id}
+        draft={initial}
+        exit={exit}
+        net={link}
+        motion={motion}
+      />
+    );
+  }
   if (link)
     return (
       <Match
@@ -163,7 +178,7 @@ export function Wifi({
           }}
         >
           {table
-            ? games[table.id].title.toUpperCase()
+            ? library[table.id].title.toUpperCase()
             : hosting
               ? "PICK A GAME"
               : "PLAY NEARBY"}

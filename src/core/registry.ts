@@ -31,8 +31,14 @@ export function registry(items: readonly Listing[]) {
   );
 }
 import { games } from "../games/index.ts";
-export const catalog = registry(
-  Object.entries(games).map(([id, g]) => ({
+import { arcade } from "../arcade/catalog.ts";
+export const catalog = registry([
+  ...Object.entries(arcade).map(([id, g]) => ({
+    id,
+    title: g.title,
+    modes: modes.filter((m) => m === "solo" || m === "ai" || m === "local2"),
+  })),
+  ...Object.entries(games).map(([id, g]) => ({
     id,
     title: g.title,
     modes: modes.filter(
@@ -41,4 +47,4 @@ export const catalog = registry(
         !(id === "sea" && m === "solo"),
     ),
   })),
-);
+]);

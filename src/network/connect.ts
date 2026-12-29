@@ -10,15 +10,27 @@ import {
   type Frame,
   type Link,
 } from "./session";
-import type { Id } from "../games";
+import { isArcade, type PlayId } from "../arcade/catalog";
+import { arcadeChannel, type ArcadeLink } from "./arcade";
+export type RoomLink = Link | ArcadeLink;
 type Socket = InstanceType<typeof TCP.Socket>;
 export function connect(
-  config: { id: Id; name: string; ip?: string },
+  config: { id: PlayId; name: string; ip?: string },
   status: (text: string, start?: () => void) => void,
-  update: (link: Link | null) => void,
+  update: (link: RoomLink | null) => void,
 ) {
   const tcp = require("react-native-tcp-socket") as typeof TCP;
-  const host = !config.ip ? room(config.id) : null;
+  const hosting = !config.ip;
+  const host = hosting && !isArcade(config.id) ? room(config.id) : null;
+  let channel: ReturnType<typeof arcadeChannel> | undefined;
+  function startArcade(socket: Socket) {
+    if (!isArcade(config.id)) throw Error("Not an arcade game");
+    socket.setNoDelay(true);
+    channel = arcadeChannel(config.id, hosting ? 1 : 2, (msg) => {
+      if (!stopped && socket === peer) write(socket, msg);
+    });
+    update(channel.link);
+  }
 
   let stopped = false,
     peer: Socket | undefined,
@@ -44,7 +56,7 @@ export function connect(
     update({
       ...f,
       seat: host ? 1 : 2,
-      send(action) {
+      send(action: number) {
         if (stopped || !peer || f !== frame) return;
         if (host) apply(1, f.revision, action);
         else write(peer, { action, revision: f.revision });
@@ -70,12 +82,12 @@ export function connect(
     socket.on("close", () => {
       clearTimeout(timer);
       sockets.delete(socket);
-      if (socket === peer || !host)
+      if (socket === peer || !hosting)
         fail("Room closed. Return to nearby rooms.");
     });
     socket.on("error", () => {
       socket.destroy();
-      if (!host || socket === peer)
+      if (!hosting || socket === peer)
         fail("Connection lost. Rejoin on the same Wi-Fi network.");
     });
     const read = reader((msg) => {
@@ -84,7 +96,7 @@ export function connect(
         if (
           msg.room !== config.name ||
           msg.id !== config.id ||
-          msg.phase !== (host ? "join" : "ready")
+          msg.phase !== (hosting ? "join" : "ready")
         ) {
           socket.destroy();
           return;
@@ -92,14 +104,24 @@ export function connect(
         clearTimeout(timer);
         peer = socket;
         socket.setKeepAlive(true, 5000);
-        if (host) {
+        if (hosting) {
           write(socket, { room: config.name, id: config.id, phase: "ready" });
           status("ready", () => {
-            if (stopped || frame || peer !== socket) return;
+            if (stopped || frame || channel || peer !== socket) return;
+            if (!host) {
+              write(socket, { id: config.id, phase: "start" });
+              startArcade(socket);
+              return;
+            }
             write(socket, host.join());
             display(host.initial());
           });
         } else status("waiting");
+      } else if (channel) channel.receive(msg);
+      else if (isArcade(config.id)) {
+        if (!hosting && msg.phase === "start" && msg.id === config.id)
+          startArcade(socket);
+        else socket.destroy();
       } else if (host) {
         if (frame) apply(2, msg.revision, msg.action);
       } else if (frame) display(replay(frame, msg));

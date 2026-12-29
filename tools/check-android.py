@@ -51,7 +51,8 @@ def screen(name, label, required=None):
             if required and required not in " ".join(labels):
                 continue
             (out / (name + ".png")).write_bytes(adb("exec-out", "screencap", "-p"))
-            check_theme(name, out / (name + ".png"))
+            if name in tints:
+                check_theme(name, out / (name + ".png"))
             print("Verified", name, label, flush=True)
             x, y, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
             return str((x + right) // 2), str((y + bottom) // 2)
@@ -73,7 +74,14 @@ try:
                         ("03-review", "Choose a game")]:
         revision = os.environ["GITHUB_SHA"][:7] if name == "01-welcome" else None
         adb("shell", "input", "tap", *screen(name, label, revision))
-    screen("04-playroom", "Checkers")
+    adb("shell", "input", "tap", *screen("04-playroom", "Sumo Clash", "Checkers"))
+    adb("shell", "input", "tap", *screen("05-sumo", "Start bout"))
+    adb("shell", "input", "tap", *screen("06-bout", "Pause game"))
+    adb("shell", "input", "tap", *screen("07-pause", "Leave match"))
+    adb("shell", "input", "tap", *screen("08-arcade", "Blade Spin"))
+    adb("shell", "input", "tap", *screen("09-blade", "Throw knife"))
+    time.sleep(0.45)
+    (out / "10-impact.png").write_bytes(adb("exec-out", "screencap", "-p"))
 except Exception as error:
     print(f"::error::{str(error)[:1200]}", flush=True)
     (out / "failure.png").write_bytes(adb("exec-out", "screencap", "-p"))

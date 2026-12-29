@@ -1,7 +1,7 @@
 import type { Id } from "../games/index.ts";
 
 export const arcade = {
-  sumo: { title: "Sumo Clash", color: "#F5BF5D" },
+  sumo: { title: "Sumo Clash", color: "#F3BB60" },
   blade: { title: "Blade Spin", color: "#063940" },
 } as const;
 export type ArcadeId = keyof typeof arcade;

@@ -30,7 +30,9 @@ import Pencil from "lucide-react-native/icons/pencil";
 import ArrowUpRight from "lucide-react-native/icons/arrow-up-right";
 import ArrowRight from "lucide-react-native/icons/arrow-right";
 import { initial, buildRoster, type Draft, type Mode } from "./src/core/roster";
-import { type Id, games, levels } from "./src/games";
+import { Arcade } from "./src/arcade/Arcade";
+import { arcade, isArcade, type PlayId } from "./src/arcade/catalog";
+import { games, levels } from "./src/games";
 import { Transition, useMotion } from "./src/ui/Transition";
 import { useEffects } from "./src/ui/effects";
 import { Match, Library, Button } from "./src/ui/Match";
@@ -165,7 +167,7 @@ export default function App() {
   const [title, heading, tint] = pages[page];
   const [draft, setDraft] = useState<Draft>(initial);
   const [local, setLocal] = useState<(typeof counts)[number]>("local2");
-  const [game, pick] = useState<Id | null>(null);
+  const [game, pick] = useState<PlayId | null>(null);
   const [wifi, showWifi] = useState(false);
   const [picker, open] = useState(false);
   const [results, record] = useState<string[]>([]);
@@ -205,7 +207,7 @@ export default function App() {
       setDraft({ ...draft, mode });
     }
   }
-  function play(id: Id) {
+  function play(id: PlayId) {
     cue("review");
     pick(id);
   }
@@ -236,34 +238,55 @@ export default function App() {
       </Pressable>
     );
   }
+  function leaveGame() {
+    cue("edit");
+    pick(null);
+  }
+  function saveResult(result: string) {
+    if (!game) return;
+    const title = isArcade(game) ? arcade[game].title : games[game].title;
+    record((prev) => [title + " · " + result, ...prev].slice(0, 20));
+  }
   return (
     <SafeAreaProvider>
       <SafeAreaView
-        style={[s.page, { backgroundColor: game || wifi ? "white" : tint }]}
+        style={[
+          s.page,
+          {
+            backgroundColor:
+              game && isArcade(game)
+                ? arcade[game].color
+                : game || wifi
+                  ? "white"
+                  : tint,
+          },
+        ]}
         edges={
           game || wifi
             ? ["top", "right", "left", "bottom"]
             : ["top", "right", "left"]
         }
       >
-        <StatusBar style="dark" />
+        <StatusBar style={game === "blade" ? "light" : "dark"} />
         {wifi ? (
           <Wifi {...effects} motion={motion} exit={() => showWifi(false)} />
+        ) : game && isArcade(game) ? (
+          <Arcade
+            {...effects}
+            id={game}
+            motion={motion}
+            draft={draft}
+            onResult={saveResult}
+            exit={leaveGame}
+          />
         ) : game ? (
           <Match
             {...effects}
             motion={motion}
             draft={draft}
             id={game}
-            onResult={(result) =>
-              record((prev) =>
-                [games[game].title + " · " + result, ...prev].slice(0, 20),
-              )
-            }
-            exit={() => {
-              cue("edit");
-              pick(null);
-            }}
+            onResult={saveResult}
+            exit={leaveGame}
           />
         ) : (
           <LinearGradient colors={[tint, "#fff"]} style={{ flex: 1 }}>

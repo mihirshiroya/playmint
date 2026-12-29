@@ -1,11 +1,13 @@
 # Turntable
 
-An offline React Native board game collection for Android and iOS. Tap **Set up a table**, choose seats, then tap **Review table** and **Choose a game**. Tap any player portrait during setup to choose from 12 characters. Selecting an occupied portrait swaps the two seats’ characters. Use **Menu** to pause, toggle sound or leave. Names, settings and matches stay in memory. Closing the app ends the match.
+An offline React Native collection of 22 board games and two arcade games for Android and iOS. Tap **Set up a table**, choose seats, then tap **Review table** and **Choose a game**. Tap any player portrait during setup to choose from 12 characters. Selecting an occupied portrait swaps the two seats’ characters. Use **Menu** to pause, toggle sound or leave. Names, settings and matches stay in memory. Closing the app ends the match.
 
-Local play shares one device. All twenty-two games support two people or one person against the computer. Solo lets you practise both sides except in Battleship. Three or four local players can choose Chinese Checkers, Firefly Garden, Harbor Guilds, Cloud Flocks, Memory Match, Quick Math, Dots and Boxes, Ludo or Snakes and Ladders. Choose 1 vs AI to select Beginner, Moderate (default) or Expert. Expert searches the full Tic-Tac-Toe tree. Other games use board-specific preferences. Snakes and Ladders is pure chance. See the [simulation results](docs/ai-balance.md).
+Local play shares one device. All twenty-four games support two people or one person against the computer. Solo lets you practise both sides in board games except Battleship. In the Arcade category, Solo starts a computer bout or a five-stage throwing challenge. Three or four local players can choose Chinese Checkers, Firefly Garden, Harbor Guilds, Cloud Flocks, Memory Match, Quick Math, Dots and Boxes, Ludo or Snakes and Ladders. Choose 1 vs AI to select Beginner, Moderate (default) or Expert. Expert searches the full Tic-Tac-Toe tree. Other games use board-specific preferences. Snakes and Ladders is pure chance. See the [simulation results](docs/ai-balance.md).
 
 | Game | Rules in this build |
 | --- | --- |
+| Sumo Clash | Drag to steer, hold to charge and release to dash. Tap for a quick push. First to three ring-outs wins. In local play each player uses their own thumb pad at the same time |
+| Blade Spin | Tap to throw. Land a knife for one point, slice an apple for two bonus points. Hitting a blade ends the turn. Clear five solo stages or compare scores across three matched rounds |
 | Memory Match | 16 cards, eight pairs. Keep playing after a match. Most pairs wins |
 | Quick Math | Six questions per player across four arithmetic operations. Most correct answers wins |
 | Hex | 11×11. Connect the matching edges. No opening swap |
@@ -31,12 +33,14 @@ Local play shares one device. All twenty-two games support two people or one per
 
 ## Play on two phones
 
-All twenty-two games support two seats over a shared private network. Install a native build on both phones using the development instructions below. Expo Go lacks the TCP module. The HTML gallery includes local two-player games for Memory Match and Dots and Boxes. Wi-Fi play requires a native build.
+All twenty-four games support two seats over a shared private network. Install a native build on both phones using the development instructions below. Expo Go lacks the TCP module. The HTML gallery includes local two-player games for Memory Match and Dots and Boxes. Wi-Fi play requires a native build.
 
 1. Join the same trusted Wi-Fi network or turn on a personal hotspot on one phone and connect the other phone to it. Allow local network access when prompted.
 2. Open **Wi-Fi · Two phones** on both devices. Tap **Create room** on the host and choose a game.
 3. Find the matching room name on the second phone and tap **Join**. The host taps **Start match** once the second seat is filled.
 4. Keep both apps open. The host controls seat one and validates moves and rolls. If disconnected, create a new room.
+
+In Sumo Clash the host simulates the bout and sends positions to the second player. Blade Spin sends throw times so both phones resolve the same impacts. Pausing on either phone suspends the arcade match for both players.
 
 Rooms are open to other devices on the network. Discovery uses Bonjour / Android NSD over multicast DNS. Use a trusted private IPv4 network that allows multicast and direct connections. Traffic over TCP port 43521 is unencrypted. Avoid public networks and port forwarding. If the connection times out, check permissions and try a private network that allows communication between devices. Some hotspots isolate clients.
 

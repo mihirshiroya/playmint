@@ -19,6 +19,8 @@ import {
   View,
 } from "react-native";
 import { buildRoster, type Draft } from "../core/roster";
+import { type PlayId, isArcade } from "../arcade/catalog";
+import { BladeIcon, SumoIcon } from "../arcade/SumoArt";
 import { catalog } from "../core/registry";
 import { games, choose, type Id } from "../games";
 import { start, move } from "../games/base";
@@ -97,42 +99,47 @@ export function Library({
   pick,
 }: {
   draft: Draft;
-  pick: (id: Id) => void;
+  pick: (id: PlayId) => void;
 }) {
   const [filter, setFilter] = useState("All");
-  const featured = ["checkers", "ludo", "tic", "four"];
+  const featured = ["sumo", "blade", "checkers", "ludo", "tic", "four"];
   const all = catalog
     .filter((entry) => entry.modes.includes(draft.mode))
     .sort(
       (a, b) =>
         (featured.indexOf(a.id) + 1 || 99) - (featured.indexOf(b.id) + 1 || 99),
     );
-  const visible = all.filter(
-    ({ id }) =>
-      filter === "All" ||
-      !!games[id as Id].multi === (filter === "2–4 players"),
-  );
+  const visible = all.filter(({ id, modes }) => {
+    if (filter === "All") return true;
+    if (filter === "Arcade") return isArcade(id);
+    if (isArcade(id)) return false;
+    return modes.includes("local4") === (filter === "2–4 players");
+  });
+  const filters = all.some(({ id }) => isArcade(id))
+    ? ["All", "Arcade", "2 only", "2–4 players"]
+    : ["All"];
   return (
     <>
       <View style={[s.row, { justifyContent: "center", marginBottom: 12 }]}>
-        {(all.some((entry) => !games[entry.id as Id].multi)
-          ? ["All", "2 only", "2–4 players"]
-          : ["All"]
-        ).map((f) => (
+        {filters.map((f) => (
           <Pressable
             key={f}
             accessibilityRole="button"
             accessibilityState={{ selected: filter === f }}
             onPress={() => setFilter(f)}
             style={{
-              paddingHorizontal: 13,
+              paddingHorizontal: 10,
               paddingVertical: 14,
               borderRadius: 32,
               backgroundColor: f === filter ? ink : "white",
             }}
           >
             <Text
-              style={{ fontWeight: "700", color: f === filter ? "white" : ink }}
+              style={{
+                fontSize: 13,
+                fontWeight: "700",
+                color: f === filter ? "white" : ink,
+              }}
             >
               {f === "All" ? "All " + all.length : f}
             </Text>
@@ -147,15 +154,14 @@ export function Library({
           rowGap: 24,
         }}
       >
-        {visible.map(({ id, title }, i) => {
-          const g = games[id as Id],
-            tile = order.indexOf(id);
+        {visible.map(({ id, title, modes }, i) => {
+          const tile = order.indexOf(id);
           return (
             <Pressable
               key={id}
               accessibilityRole="button"
               accessibilityLabel={title}
-              onPress={() => pick(id as Id)}
+              onPress={() => pick(id as PlayId)}
               style={({ pressed }) => [
                 { width: "48%", alignItems: "center", gap: 6 },
                 pressed && s.pressed,
@@ -201,7 +207,9 @@ export function Library({
                     }}
                   />
                 )}
-                {tile < 0 && (
+                {id === "sumo" && <SumoIcon size={92} />}
+                {id === "blade" && <BladeIcon size={92} />}
+                {tile < 0 && !isArcade(id) && (
                   <Text style={{ fontSize: 38, fontWeight: "900", color: ink }}>
                     {id === "memory" ? "🍓" : icons[id as Id]}
                   </Text>
@@ -210,7 +218,12 @@ export function Library({
               <View style={{ gap: 4, alignItems: "center" }}>
                 <Text style={[s.text, { textAlign: "center" }]}>{title}</Text>
                 <Text style={{ fontSize: 14, color: ink }}>
-                  {g.multi ? "2–4" : "2"} players
+                  {isArcade(id)
+                    ? "Arcade · 1–2"
+                    : modes.includes("local4")
+                      ? "2–4"
+                      : "2"}{" "}
+                  players
                 </Text>
               </View>
             </Pressable>

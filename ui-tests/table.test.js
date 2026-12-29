@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/react-native";
+import { act, render, screen, fireEvent } from "@testing-library/react-native";
 import App from "../App";
 const mockPlay = jest.fn();
 jest.mock("expo-audio", () => ({
@@ -10,6 +10,8 @@ jest.mock("expo-audio", () => ({
 }));
 jest.mock("expo-haptics", () => ({
   selectionAsync: async () => {},
+  impactAsync: async () => {},
+  ImpactFeedbackStyle: { Heavy: "heavy" },
   notificationAsync: async () => {},
   NotificationFeedbackType: { Success: "success" },
 }));
@@ -261,5 +263,56 @@ test("the marker follows all four seats even with duplicate names", async () => 
     expect(screen.getByLabelText("Sam, to move, player " + n)).toBeTruthy();
     expect(screen.getAllByText("▼ TO MOVE")).toHaveLength(1);
     await fireEvent.press(screen.getAllByLabelText(/^Answer /)[0]);
+  }
+});
+
+test.each(["Sumo Clash", "Blade Spin"])(
+  "arcade game %s supports pause, sound toggle and return",
+  async (title) => {
+    await press("Review table");
+    await press("Choose a game");
+    await press("Arcade");
+    expect(screen.queryByText("Checkers")).toBeNull();
+    await press(title);
+    if (title === "Sumo Clash") {
+      await press("Start bout");
+      expect(screen.getByText(/Drag to steer/)).toBeTruthy();
+    } else {
+      expect(screen.getByLabelText("Throw knife")).toBeTruthy();
+    }
+    await fireEvent.press(screen.getByLabelText("Mute sound"));
+    expect(screen.getByLabelText("Enable sound")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Pause game"));
+    await press("Resume");
+    await fireEvent.press(screen.getByLabelText("Pause game"));
+    await press("Leave match");
+    expect(screen.getByText("Playroom")).toBeTruthy();
+  },
+);
+test("solo launches the five-stage challenge", async () => {
+  await press("Solo");
+  await press("Review table");
+  await press("Choose a game");
+  await press("Blade Spin");
+  expect(screen.getByText("1 / 5")).toBeTruthy();
+});
+
+test("a double tap in flight only plants one knife", async () => {
+  await press("Review table");
+  await press("Choose a game");
+  await press("Blade Spin");
+  jest.useFakeTimers();
+  try {
+    await fireEvent(screen.getByTestId("blade-arena"), "layout", {
+      nativeEvent: { layout: { width: 360, height: 600 } },
+    });
+    for (let i = 0; i < 2; i++)
+      await fireEvent(screen.getByLabelText("Throw knife"), "pressIn");
+    await act(async () => {
+      jest.advanceTimersByTime(240);
+    });
+    expect(screen.getByText(/4 LEFT/)).toBeTruthy();
+  } finally {
+    jest.useRealTimers();
   }
 });
