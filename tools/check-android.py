@@ -1,7 +1,8 @@
 """Exercise the signed APK on a fresh Android emulator without Metro."""
 import os
 import hashlib
-from PIL import Image
+from PIL import Image, ImageChops
+from io import BytesIO
 from pathlib import Path
 import re
 from subprocess import check_output
@@ -59,6 +60,40 @@ def screen(name, label, required=None):
     raise RuntimeError(f"Missing {label} on {name}. Found {labels}")
 
 
+def blade_preview():
+    # UIAutomator waits for accessibility events to go idle. An animated
+    # target can time out a dump and leave the previous screen's XML behind.
+    # Verify the actual playfield and movement instead.
+    def capture():
+        png = adb("exec-out", "screencap", "-p")
+        return png, Image.open(BytesIO(png)).convert("RGB").resize((108, 252))
+
+    for attempt in range(3):
+        x, y = screen("08-arcade", "Blade Spin", "Sumo Clash")
+        adb("shell", "input", "tap", x, y)
+        time.sleep(1.5)
+        png, first = capture()
+        pixels = list(first.getdata())
+        teal = sum(r < 65 and g > r + 22 and b > r + 22 for r,g,b in pixels)
+        wood = sum(r > 165 and g > 85 and r > b + 65 for r,g,b in pixels)
+        if teal > len(pixels) * 0.30:
+            if wood < len(pixels) * 0.035:
+                raise RuntimeError(f"Blade arena loaded without wooden target ({teal}, {wood})")
+            (out / "09-blade.png").write_bytes(png)
+            for _ in range(4):
+                time.sleep(0.35)
+                _, second = capture()
+                diff = ImageChops.difference(first, second).crop((5, 58, 103, 176))
+                if sum(max(c) > 18 for c in diff.getdata()) > 100:
+                    adb("shell", "input", "tap", "540", "1200")
+                    time.sleep(0.32)
+                    (out / "10-impact.png").write_bytes(adb("exec-out", "screencap", "-p"))
+                    print("Verified Blade Spin target and rotation", flush=True)
+                    return
+            raise RuntimeError("Blade Spin target is stationary")
+    raise RuntimeError(f"Blade Spin did not open ({teal}, {wood})")
+
+
 adb("shell", "wm", "size", "1080x2520")
 adb("shell", "wm", "density", "400")
 apk, = Path(".").glob("Turntable-*.apk")
@@ -78,10 +113,7 @@ try:
     adb("shell", "input", "tap", *screen("05-sumo", "Start bout"))
     adb("shell", "input", "tap", *screen("06-bout", "Pause game"))
     adb("shell", "input", "tap", *screen("07-pause", "Leave match"))
-    adb("shell", "input", "tap", *screen("08-arcade", "Blade Spin"))
-    adb("shell", "input", "tap", *screen("09-blade", "Throw knife"))
-    time.sleep(0.45)
-    (out / "10-impact.png").write_bytes(adb("exec-out", "screencap", "-p"))
+    blade_preview()
 except Exception as error:
     print(f"::error::{str(error)[:1200]}", flush=True)
     (out / "failure.png").write_bytes(adb("exec-out", "screencap", "-p"))
