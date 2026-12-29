@@ -6,7 +6,7 @@ import { useFonts } from "expo-font";
 import { Image } from "react-native";
 import palettes from "./palettes.json";
 import order from "./boardOrder.json";
-import { Marble } from "./Surface";
+import { Feedback, Marble } from "./Surface";
 import { Tiles } from "./Tiles";
 import { from, pack } from "../games/axial";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -405,13 +405,36 @@ export function Match({
     zoom,
     motion,
   };
-  const name = (n: number) => marks[n - 1] + " " + names[n - 1];
+  const lime = "#CBFF4C";
+  const mono = ["reversi", "go", "gomoku"].includes(id);
+  const shadeFor = (i: number) =>
+    mono
+      ? i
+        ? "#F6F4ED"
+        : "#252739"
+      : id === "four" && i === 1
+        ? "#FFCF2F"
+        : pieces[i];
+  const symbolGame = id === "tic" || id === "ultimate";
+  const name = (n: number) =>
+    (symbolGame ? marks[n - 1] + " " : "") + names[n - 1];
+  const turnLabel =
+    moving || revealing
+      ? "UP NEXT"
+      : bot
+        ? "THINKING"
+        : perspective === t.turn
+          ? "YOUR TURN"
+          : link
+            ? "THEIR TURN"
+            : "TO MOVE";
   const status =
     t.winner === -1
       ? "Draw"
       : t.winner
         ? name(t.winner) + " wins!"
-        : name(t.turn) + (bot ? " is thinking…" : " to play");
+        : name(t.turn) +
+          (bot && !moving && !revealing ? " is thinking…" : " to play");
   useEffect(() => {
     if (t.winner) onResult?.(status);
   }, [t.winner]);
@@ -430,14 +453,16 @@ export function Match({
         {names.map((player, i) => {
           if ((names.length === 2 ? i === 1 : i >= 2) !== bottom) return null;
           const active = (t.winner || t.turn) === i + 1;
-          const mono = ["reversi", "go", "gomoku"].includes(id);
-          const shade = mono
-            ? i
-              ? "#F6F4ED"
-              : "#252739"
-            : id === "four" && i === 1
-              ? "#FFCF2F"
-              : pieces[i];
+          const shade = shadeFor(i);
+          const foreground = active ? paper : ink;
+          const marked = active && !t.winner;
+          const die = t.die?.seat === i + 1 && (
+            <Die
+              value={t.die.value}
+              turn={t}
+              motion={motion && t.message.startsWith("Rolled")}
+            />
+          );
           return (
             <View
               key={i}
@@ -448,18 +473,61 @@ export function Match({
                 minWidth: "47%",
                 borderRadius: 21,
                 borderWidth: 2,
-                borderColor: active ? "#0A0815" : "transparent",
-                backgroundColor: active ? "#fff" : "#ffffffbb",
-                boxShadow: active ? "0 4px 0 " + shade : "0 2px 3px #0001",
+                borderColor: marked ? lime : active ? "#FFCA42" : "transparent",
+                backgroundColor: active ? ink : "#ffffffbb",
+                boxShadow: active ? "0 3px 0 #0B0B11" : "0 2px 3px #0001",
+                marginTop: 6,
                 padding: 8,
                 flexDirection: "row",
                 alignItems: "center",
                 gap: 7,
               }}
             >
-              <Avatar id={draft.characters?.[i] ?? i} size={34} />
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontWeight: "800", color: ink, fontSize: 14 }}>
+              {marked && (
+                <View
+                  pointerEvents="none"
+                  style={{ position: "absolute", top: -14, left: 13 }}
+                >
+                  <Feedback motion={motion} kind="pop" key={turnLabel}>
+                    <Text
+                      accessibilityLabel={
+                        player +
+                        ", " +
+                        turnLabel.toLowerCase() +
+                        ", player " +
+                        (i + 1)
+                      }
+                      style={{
+                        overflow: "hidden",
+                        color: ink,
+                        backgroundColor: lime,
+                        borderColor: ink,
+                        borderWidth: 1.5,
+                        borderRadius: 12,
+                        paddingHorizontal: 9,
+                        paddingVertical: 2,
+                        fontSize: 11,
+                        fontWeight: "900",
+                        letterSpacing: 0.4,
+                      }}
+                    >
+                      ▼ {turnLabel}
+                    </Text>
+                  </Feedback>
+                </View>
+              )}
+              {names.length > 2 && t.die?.seat === i + 1 ? (
+                die
+              ) : (
+                <Avatar
+                  id={draft.characters?.[i] ?? i}
+                  size={names.length > 2 && race ? 26 : 34}
+                />
+              )}
+              <View style={{ flex: 1, paddingTop: 3 }}>
+                <Text
+                  style={{ fontWeight: "800", color: foreground, fontSize: 14 }}
+                >
                   {player}
                 </Text>
                 <View
@@ -470,21 +538,43 @@ export function Match({
                     flexWrap: "wrap",
                   }}
                 >
-                  <Marble color={shade} size={11} />
-                  <Text style={{ fontSize: 12, color: ink }}>
-                    {active
-                      ? t.winner
-                        ? "★ Winner"
-                        : "▶ Turn"
-                      : mono
-                        ? i
-                          ? "White"
-                          : "Black"
-                        : "Seat " + (i + 1)}
+                  <View
+                    style={{
+                      borderRadius: 10,
+                      borderWidth: 1,
+                      borderColor: active ? paper : ink,
+                    }}
+                  >
+                    <Marble color={shade} size={12} />
+                  </View>
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      color: marked ? lime : foreground,
+                      fontWeight: "800",
+                    }}
+                  >
+                    {active && t.winner
+                      ? "★ Winner"
+                      : "P" +
+                        (i + 1) +
+                        (mono
+                          ? i
+                            ? " · White"
+                            : " · Black"
+                          : symbolGame
+                            ? " · " + marks[i]
+                            : "")}
                   </Text>
                 </View>
                 {(id === "dots" || id === "reversi") && (
-                  <Text style={{ fontWeight: "800", fontSize: 12 }}>
+                  <Text
+                    style={{
+                      color: foreground,
+                      fontWeight: "800",
+                      fontSize: 12,
+                    }}
+                  >
                     {
                       t.b.filter(
                         (v, j) =>
@@ -497,12 +587,24 @@ export function Match({
                   </Text>
                 )}
                 {(t.quiz || t.deck) && (
-                  <Text style={{ fontSize: 12, fontWeight: "800" }}>
+                  <Text
+                    style={{
+                      color: foreground,
+                      fontSize: 12,
+                      fontWeight: "800",
+                    }}
+                  >
                     {t.extra[i]} {t.quiz ? "pts" : "pairs"}
                   </Text>
                 )}
                 {race && (
-                  <Text style={{ fontSize: 11, fontWeight: "700" }}>
+                  <Text
+                    style={{
+                      color: foreground,
+                      fontSize: 11,
+                      fontWeight: "700",
+                    }}
+                  >
                     {id === "snakes"
                       ? "Tile " + t.extra[i]
                       : t.extra.slice(i * 4, i * 4 + 4).filter((v) => v === 56)
@@ -510,13 +612,7 @@ export function Match({
                   </Text>
                 )}
               </View>
-              {t.die?.seat === i + 1 && (
-                <Die
-                  value={t.die.value}
-                  turn={t}
-                  motion={motion && t.message.startsWith("Rolled")}
-                />
-              )}
+              {names.length === 2 && die}
             </View>
           );
         })}
@@ -605,12 +701,52 @@ export function Match({
                 gap: 4,
               }}
             >
-              <Text
-                accessibilityLiveRegion="polite"
-                style={{ color: paper, fontSize: 18, fontWeight: "900" }}
+              <View
+                style={{ flexDirection: "row", gap: 10, alignItems: "center" }}
               >
-                {status}
-              </Text>
+                {!t.winner && (
+                  <Feedback kind="pop" key={t.turn} motion={motion}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 5,
+                        backgroundColor: lime,
+                        borderRadius: 18,
+                        paddingHorizontal: 10,
+                        paddingVertical: 6,
+                      }}
+                    >
+                      <Marble color={shadeFor(t.turn - 1)} size={16} />
+                      <Text
+                        style={{ fontSize: 14, color: ink, fontWeight: "900" }}
+                      >
+                        P{t.turn}
+                      </Text>
+                    </View>
+                  </Feedback>
+                )}
+                <Text
+                  accessibilityLiveRegion="polite"
+                  accessibilityLabel={
+                    t.winner
+                      ? status
+                      : turnLabel +
+                        ", " +
+                        names[t.turn - 1] +
+                        ", player " +
+                        t.turn
+                  }
+                  style={{
+                    flex: 1,
+                    color: paper,
+                    fontSize: 18,
+                    fontWeight: "900",
+                  }}
+                >
+                  {status}
+                </Text>
+              </View>
               {!!t.message && (
                 <Text style={{ color: paper, fontSize: 16 }}>{t.message}</Text>
               )}

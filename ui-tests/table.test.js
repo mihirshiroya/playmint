@@ -74,10 +74,19 @@ test("play through victory and reset for rematch", async () => {
   await press("Review table");
   await press("Choose a game");
   await press("Tic-Tac-Toe");
-  for (const key of ["A1", "A2", "B1", "B2", "C1"])
+  for (const [index, key] of ["A1", "A2", "B1", "B2", "C1"].entries()) {
+    const n = (index % 2) + 1;
+    expect(
+      screen.getByLabelText("Player " + n + ", to move, player " + n),
+    ).toBeTruthy();
+    expect(screen.getAllByText("▼ TO MOVE")).toHaveLength(1);
     await fireEvent.press(screen.getByLabelText(key));
+  }
+  expect(screen.queryByText("▼ TO MOVE")).toBeNull();
+  expect(screen.getByText("★ Winner")).toBeTruthy();
   expect(screen.getByText(/Player 1 wins/)).toBeTruthy();
   await press("Rematch");
+  expect(screen.getByLabelText("Player 1, to move, player 1")).toBeTruthy();
   expect(screen.getByLabelText("A1")).toBeTruthy();
 });
 test("fleet handoff hides boards", async () => {
@@ -122,7 +131,9 @@ test("AI answers the opening move", async () => {
   await press("Choose a game");
   await press("Tic-Tac-Toe");
   await fireEvent.press(screen.getByLabelText("A1"));
+  expect(screen.getByText("▼ THINKING")).toBeTruthy();
   expect(await screen.findByText("○", {}, { timeout: 3000 })).toBeTruthy();
+  expect(screen.getByText("▼ YOUR TURN")).toBeTruthy();
 });
 import { games } from "../src/games";
 import { start } from "../src/games/base";
@@ -234,6 +245,21 @@ test("a miss conceals both faces, then a pair credits the next player", async ()
   await flip(1);
   await flip(9);
   expect(screen.getByText("1/8 PAIRS")).toBeTruthy();
+  expect(screen.getByLabelText("Player 2, to move, player 2")).toBeTruthy();
   expect(screen.getAllByLabelText(/, matched$/)).toHaveLength(2);
   expect(screen.getByText(/Player 2 to play/)).toBeTruthy();
+});
+
+test("the marker follows all four seats even with duplicate names", async () => {
+  await press("4 players");
+  for (let seat = 1; seat <= 4; seat++)
+    await fireEvent.changeText(input(seat), "Sam");
+  await press("Review table");
+  await press("Choose a game");
+  await press("Quick Math");
+  for (const n of [1, 2, 3, 4, 1]) {
+    expect(screen.getByLabelText("Sam, to move, player " + n)).toBeTruthy();
+    expect(screen.getAllByText("▼ TO MOVE")).toHaveLength(1);
+    await fireEvent.press(screen.getAllByLabelText(/^Answer /)[0]);
+  }
 });
