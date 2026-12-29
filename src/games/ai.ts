@@ -1,3 +1,4 @@
+import { chess, chessChoice } from "./chess.ts";
 import { move, type State, type Game } from "./base.ts";
 import { tic, four, ultimate, gomoku, inner, lineThreat } from "./lines.ts";
 import { go, reversi, checkers, jump } from "./strategy.ts";
@@ -83,6 +84,7 @@ export function choose(
   level: Difficulty = "Moderate",
 ) {
   if (state.winner) return -1;
+  if (g === chess) return chessChoice(state, rng, level);
   const s =
     g === sea
       ? {

@@ -1,4 +1,5 @@
 export type State = {
+  chess?: import("./chess.ts").ChessState;
   deck?: number[];
   open?: number[];
   known?: number[];
